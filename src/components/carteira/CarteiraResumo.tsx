@@ -11,6 +11,7 @@ export function CarteiraResumo() {
   const ativos = useLiveQuery(() => db.ativos.toArray());
   const { addToast } = useToastStore();
   const [generating, setGenerating] = useState(false);
+  const [syncing, setSyncing] = useState(false);
 
   if (!ativos) return null;
 
@@ -34,14 +35,61 @@ export function CarteiraResumo() {
     }
   };
 
+  const handleSyncMarket = async () => {
+    try {
+      setSyncing(true);
+      const config = await db.configuracoes.where('chave').equals('brapi_token').first();
+      if (!config || !config.valor) {
+        addToast('Token da Brapi não configurado. Acesse Configurações.', 'error');
+        return;
+      }
+
+      const { syncAssetMarketData } = await import('@/services/marketDataApi');
+      const ativosAtivos = ativos.filter(a => a.ativo);
+      
+      let successCount = 0;
+      let failCount = 0;
+
+      for (const ativo of ativosAtivos) {
+        // Skip renda fixa
+        if (ativo.classe === 'renda_fixa') continue;
+        
+        const success = await syncAssetMarketData(ativo.ticker, config.valor);
+        if (success) successCount++;
+        else failCount++;
+      }
+
+      if (successCount > 0) {
+        addToast(`Sincronizado ${successCount} ativos com sucesso.`, 'success');
+      }
+      if (failCount > 0) {
+        addToast(`Falha ao sincronizar ${failCount} ativos.`, 'error');
+      }
+    } catch (e) {
+      console.error(e);
+      addToast('Erro ao sincronizar com o mercado', 'error');
+    } finally {
+      setSyncing(false);
+    }
+  };
+
   return (
     <div className="space-y-4">
-      <div className="flex justify-end">
+      <div className="flex flex-wrap gap-2 justify-end">
+        <Button 
+          variant="outline" 
+          size="sm" 
+          onClick={handleSyncMarket} 
+          disabled={syncing || generating}
+        >
+          {syncing ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <DatabaseZap className="w-4 h-4 mr-2" />}
+          Sincronizar Cotações
+        </Button>
         <Button 
           variant="outline" 
           size="sm" 
           onClick={handleGenerateMock} 
-          disabled={generating}
+          disabled={generating || syncing}
           className="bg-amber-100 text-amber-800 hover:bg-amber-200 border-amber-300 dark:bg-amber-900/30 dark:text-amber-300 dark:border-amber-800 dark:hover:bg-amber-900/50"
         >
           {generating ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <DatabaseZap className="w-4 h-4 mr-2" />}

@@ -71,16 +71,31 @@ export function SimuladorComparacao() {
                     {sim.nome}
                     {sim.id === baseSim?.id && <span className="ml-2 text-xs bg-primary/20 text-primary px-1.5 py-0.5 rounded">Base</span>}
                   </h4>
-                  <button 
-                    className="text-red-500 hover:text-red-700 p-1"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      if (sim.id) handleDelete(sim.id);
-                    }}
-                    title="Excluir simulação"
-                  >
-                    <Trash2 size={16} />
-                  </button>
+                  <div className="flex gap-1">
+                    <button 
+                      className="text-primary hover:text-primary-dark p-1"
+                      onClick={async (e) => {
+                        e.stopPropagation();
+                        if (sim.id) {
+                          const { exportSimulationToPDF } = await import('@/services/reports');
+                          await exportSimulationToPDF(sim.id);
+                        }
+                      }}
+                      title="Exportar PDF"
+                    >
+                      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><path d="M12 18v-6"></path><path d="m9 15 3 3 3-3"></path></svg>
+                    </button>
+                    <button 
+                      className="text-red-500 hover:text-red-700 p-1"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        if (sim.id) handleDelete(sim.id);
+                      }}
+                      title="Excluir simulação"
+                    >
+                      <Trash2 size={16} />
+                    </button>
+                  </div>
                 </div>
                 
                 {sim.resultados && (

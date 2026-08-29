@@ -21,7 +21,19 @@ export function CarteiraPage() {
             Gerencie seus ativos, visualize sua alocação e retornos.
           </p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2 justify-end">
+          <Button variant="outline" onClick={async () => {
+            const { exportToExcel } = await import('@/services/reports');
+            await exportToExcel();
+          }}>
+            Excel
+          </Button>
+          <Button variant="outline" onClick={async () => {
+            const { exportPortfolioToPDF } = await import('@/services/reports');
+            await exportPortfolioToPDF();
+          }}>
+            PDF
+          </Button>
           <Button variant="outline" onClick={openAlocacaoModal}>
             <Target className="mr-2 h-4 w-4" />
             Metas de Alocação
