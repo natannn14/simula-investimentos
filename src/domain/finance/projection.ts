@@ -226,3 +226,13 @@ export function calculateProjection(input: ProjectionInput): ProjectionResult {
     summary,
   };
 }
+
+/**
+ * Calculate the monthly passive income given a real capital base and a withdrawal rate.
+ * @param realCapital - The inflation-adjusted capital (Patrimônio Real).
+ * @param monthlyWithdrawalRate - The desired monthly withdrawal rate (e.g. 0.005 for 0.5%).
+ * @returns The calculated passive income.
+ */
+export function calculatePassiveIncome(realCapital: number, monthlyWithdrawalRate: number): number {
+  return roundCentavos(Math.max(0, realCapital) * monthlyWithdrawalRate);
+}

@@ -114,13 +114,17 @@ export interface SimulacaoParametros {
 }
 
 export interface SimulacaoResultados {
-  valorFinal: number;
-  valorFinalReal: number; // ajustado por inflação
-  totalAportado: number;
-  ganhoTotal: number;
-  rentabilidadeTotal: number;
-  rentabilidadeAnual: number;
-  serie: SerieTemporalPonto[];
+  totalContributed: number;
+  totalAppreciation: number;
+  totalDividends: number;
+  totalFees: number;
+  totalTaxes: number;
+  finalValueNominal: number;
+  finalValueReal: number;
+  nominalReturnPercent: number;
+  realReturnPercent: number;
+  totalEarnings: number;
+  serie?: SerieTemporalPonto[];
   percentis?: PercentilMonteCarlo; // para Monte Carlo
 }
 
@@ -155,6 +159,8 @@ export interface Meta {
   status: StatusMeta;
   cor: string; // hex color for UI
   icone?: string;
+  taxaRetornoAnual: number;
+  taxaInflacaoAnual: number;
   createdAt: string;
   updatedAt: string;
 }

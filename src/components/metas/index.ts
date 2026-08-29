@@ -1,2 +1,2 @@
-// Metas (Goals) components — to be implemented
-export {};
+export * from './MetaForm';
+export * from './MetasList';

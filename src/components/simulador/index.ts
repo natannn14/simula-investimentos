@@ -1,2 +1,4 @@
-// Simulador components — to be implemented
-export {};
+export * from './SimuladorForm';
+export * from './SimuladorGrafico';
+export * from './SimuladorResultados';
+export * from './SimuladorComparacao';
