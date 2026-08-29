@@ -1,0 +1,119 @@
+@import "tailwindcss";
+
+/* Ativa dark mode por classe .dark no <html>, não por prefers-color-scheme */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --color-primary: #0A2540;
+  --color-primary-light: #1a3a5c;
+  --color-primary-dark: #061a2e;
+  --color-secondary: #00A86B;
+  --color-secondary-light: #00c97f;
+  --color-secondary-dark: #008a58;
+  --color-accent: #FF8C42;
+  --color-accent-light: #ffa366;
+  --color-accent-dark: #e67a33;
+  --color-surface-light: #F5F7FA;
+  --color-surface-dark: #1A202C;
+  --color-text-primary: #2D3748;
+  --color-text-secondary: #718096;
+  --color-text-dark-primary: #E2E8F0;
+  --color-text-dark-secondary: #A0AEC0;
+  --color-border-light: #E2E8F0;
+  --color-border-dark: #2D3748;
+  --color-card-light: #FFFFFF;
+  --color-card-dark: #2D3748;
+  --color-sidebar-light: #FFFFFF;
+  --color-sidebar-dark: #0A2540;
+
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+
+  --radius-sm: 0.375rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
+
+  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+
+  --animate-sidebar-expand: sidebar-expand 0.2s ease-out;
+  --animate-sidebar-collapse: sidebar-collapse 0.2s ease-out;
+  --animate-fade-in: fade-in 0.3s ease-out;
+  --animate-slide-in: slide-in 0.3s ease-out;
+}
+
+@keyframes sidebar-expand {
+  from { width: 4.5rem; }
+  to { width: 16rem; }
+}
+
+@keyframes sidebar-collapse {
+  from { width: 16rem; }
+  to { width: 4.5rem; }
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes slide-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Base styles */
+html {
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  margin: 0;
+  background-color: var(--color-surface-light);
+  color: var(--color-text-primary);
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+/* Dark mode */
+.dark body,
+body.dark {
+  background-color: var(--color-surface-dark);
+  color: var(--color-text-dark-primary);
+}
+
+html.dark {
+  color-scheme: dark;
+}
+
+html.dark body {
+  background-color: var(--color-surface-dark);
+  color: var(--color-text-dark-primary);
+}
+
+/* Scrollbar styling */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--color-text-secondary);
+  border-radius: 3px;
+}
+
+.dark ::-webkit-scrollbar-thumb {
+  background: var(--color-text-dark-secondary);
+}
+
+/* Selection */
+::selection {
+  background-color: var(--color-secondary);
+  color: white;
+}
