@@ -1,96 +1,180 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useMemo } from "react";
 import { db } from "@/services/database";
-import type { Ativo } from "@/types";
+import type { Ativo, MarketData } from "@/types";
 import { usePortfolioStore } from "@/stores/portfolioStore";
 import { Modal, ModalContent, ModalHeader, ModalTitle, ModalDescription, Button } from "@/components/ui";
 import { formatCurrency, formatPercent } from "@/utils/format";
+import {
+  LineChart,
+  Line,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  ResponsiveContainer,
+  Legend
+} from 'recharts';
+
+function calculateLinearRegression(data: number[]) {
+  const n = data.length;
+  if (n === 0) return { m: 0, b: 0 };
+  
+  let sumX = 0, sumY = 0, sumXY = 0, sumXX = 0;
+  for (let i = 0; i < n; i++) {
+    sumX += i;
+    sumY += data[i];
+    sumXY += i * data[i];
+    sumXX += i * i;
+  }
+  
+  const m = (n * sumXY - sumX * sumY) / (n * sumXX - sumX * sumX);
+  const b = (sumY - m * sumX) / n;
+  return { m, b };
+}
 
 export function AtivoDetalhesModal() {
   const { isDetalhesModalOpen, viewingAtivoId, closeDetalhesModal } = usePortfolioStore();
   const [ativo, setAtivo] = useState<Ativo | null>(null);
+  const [marketData, setMarketData] = useState<MarketData[]>([]);
 
   useEffect(() => {
     async function loadAtivo() {
       if (viewingAtivoId) {
         const data = await db.ativos.get(viewingAtivoId);
         setAtivo(data || null);
+        
+        if (data) {
+          const history = await db.marketData.where('ticker').equals(data.ticker).toArray();
+          history.sort((a, b) => new Date(a.data).getTime() - new Date(b.data).getTime());
+          setMarketData(history);
+        }
       }
     }
     if (isDetalhesModalOpen) {
       loadAtivo();
     } else {
       setAtivo(null);
+      setMarketData([]);
     }
   }, [viewingAtivoId, isDetalhesModalOpen]);
 
+  const chartData = useMemo(() => {
+    if (marketData.length === 0) return [];
+    
+    const prices = marketData.map(md => md.preco);
+    const { m, b } = calculateLinearRegression(prices);
+    
+    return marketData.map((md, index) => {
+      // MA7
+      let ma7 = null;
+      if (index >= 6) {
+        const slice = prices.slice(index - 6, index + 1);
+        ma7 = slice.reduce((a, b) => a + b, 0) / 7;
+      }
+      
+      // MA30
+      let ma30 = null;
+      if (index >= 29) {
+        const slice = prices.slice(index - 29, index + 1);
+        ma30 = slice.reduce((a, b) => a + b, 0) / 30;
+      }
+      
+      // Linear Regression (Tendência)
+      const trend = m * index + b;
+      
+      const date = new Date(md.data);
+      const label = `${date.getMonth()+1}/${date.getFullYear()}`;
+      
+      return {
+        label,
+        Preço: md.preco,
+        MA7: ma7,
+        MA30: ma30,
+        Tendência: trend,
+        isMock: md.fonte === 'mock'
+      };
+    });
+  }, [marketData]);
+
+  const hasMockData = useMemo(() => marketData.some(m => m.fonte === 'mock'), [marketData]);
+
   return (
     <Modal open={isDetalhesModalOpen} onOpenChange={(open) => !open && closeDetalhesModal()}>
-      <ModalContent className="max-w-2xl">
+      <ModalContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
         <ModalHeader>
-          <ModalTitle>Detalhes do Ativo</ModalTitle>
-          <ModalDescription>Informações completas cadastradas</ModalDescription>
+          <div className="flex items-center gap-3">
+            <ModalTitle>Detalhes do Ativo</ModalTitle>
+            {hasMockData && (
+              <span className="bg-amber-100 text-amber-800 text-xs px-2 py-1 rounded border border-amber-300 dark:bg-amber-900/30 dark:text-amber-300 dark:border-amber-800">
+                MOCK / DADOS FICTÍCIOS
+              </span>
+            )}
+          </div>
+          <ModalDescription>Informações completas e histórico</ModalDescription>
         </ModalHeader>
         
         {ativo ? (
-          <div className="grid grid-cols-2 gap-4 text-sm mt-4">
-            <div>
-              <span className="font-semibold text-[var(--color-text-secondary)] dark:text-[var(--color-text-dark-secondary)]">Ticker:</span>
-              <p className="text-base font-medium">{ativo.ticker}</p>
-            </div>
-            <div>
-              <span className="font-semibold text-[var(--color-text-secondary)] dark:text-[var(--color-text-dark-secondary)]">Nome:</span>
-              <p className="text-base font-medium">{ativo.nome}</p>
-            </div>
-            <div>
-              <span className="font-semibold text-[var(--color-text-secondary)] dark:text-[var(--color-text-dark-secondary)]">Tipo / Classe:</span>
-              <p>{ativo.tipo.toUpperCase()} / {ativo.classe.toUpperCase()}</p>
-            </div>
-            <div>
-              <span className="font-semibold text-[var(--color-text-secondary)] dark:text-[var(--color-text-dark-secondary)]">Status:</span>
-              <p>{ativo.ativo ? "Ativo" : "Inativo"}</p>
-            </div>
-            <div>
-              <span className="font-semibold text-[var(--color-text-secondary)] dark:text-[var(--color-text-dark-secondary)]">Quantidade:</span>
-              <p>{ativo.quantidade.toLocaleString()}</p>
-            </div>
-            <div>
-              <span className="font-semibold text-[var(--color-text-secondary)] dark:text-[var(--color-text-dark-secondary)]">Preço Médio / Preço Atual:</span>
-              <p>{formatCurrency(ativo.precoMedio)} / {formatCurrency(ativo.precoAtual)}</p>
-            </div>
-            <div>
-              <span className="font-semibold text-[var(--color-text-secondary)] dark:text-[var(--color-text-dark-secondary)]">Data da Compra:</span>
-              <p>{new Date(ativo.dataCompra).toLocaleDateString()}</p>
-            </div>
-            <div>
-              <span className="font-semibold text-[var(--color-text-secondary)] dark:text-[var(--color-text-dark-secondary)]">Corretora:</span>
-              <p>{ativo.corretora}</p>
+          <div className="space-y-6 mt-4">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-sm bg-slate-50 dark:bg-slate-800/50 p-4 rounded-lg">
+              <div>
+                <span className="font-semibold text-[var(--color-text-secondary)] dark:text-[var(--color-text-dark-secondary)] block mb-1">Ticker</span>
+                <p className="text-base font-medium">{ativo.ticker}</p>
+              </div>
+              <div>
+                <span className="font-semibold text-[var(--color-text-secondary)] dark:text-[var(--color-text-dark-secondary)] block mb-1">Nome</span>
+                <p className="text-base font-medium">{ativo.nome}</p>
+              </div>
+              <div>
+                <span className="font-semibold text-[var(--color-text-secondary)] dark:text-[var(--color-text-dark-secondary)] block mb-1">Tipo / Classe</span>
+                <p className="capitalize">{ativo.tipo.replace('_', ' ')} / {ativo.classe.replace('_', ' ')}</p>
+              </div>
+              <div>
+                <span className="font-semibold text-[var(--color-text-secondary)] dark:text-[var(--color-text-dark-secondary)] block mb-1">Status</span>
+                <p>{ativo.ativo ? "Ativo na Carteira" : "Inativo"}</p>
+              </div>
+              <div>
+                <span className="font-semibold text-[var(--color-text-secondary)] dark:text-[var(--color-text-dark-secondary)] block mb-1">Quantidade</span>
+                <p>{ativo.quantidade.toLocaleString()}</p>
+              </div>
+              <div>
+                <span className="font-semibold text-[var(--color-text-secondary)] dark:text-[var(--color-text-dark-secondary)] block mb-1">Preço Médio</span>
+                <p>{formatCurrency(ativo.precoMedio)}</p>
+              </div>
+              <div>
+                <span className="font-semibold text-[var(--color-text-secondary)] dark:text-[var(--color-text-dark-secondary)] block mb-1">Preço Atual</span>
+                <p>{formatCurrency(ativo.precoAtual)}</p>
+              </div>
+              <div>
+                <span className="font-semibold text-[var(--color-text-secondary)] dark:text-[var(--color-text-dark-secondary)] block mb-1">Data da Compra</span>
+                <p>{new Date(ativo.dataCompra).toLocaleDateString()}</p>
+              </div>
             </div>
 
             {ativo.tipo.startsWith('renda_fixa') && (
-              <div className="col-span-2 mt-2 pt-2 border-t">
-                <h4 className="font-semibold mb-2">Parâmetros de Renda Fixa</h4>
-                <div className="grid grid-cols-2 gap-4">
+              <div className="bg-slate-50 dark:bg-slate-800/50 p-4 rounded-lg">
+                <h4 className="font-semibold mb-3">Parâmetros de Renda Fixa</h4>
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-sm">
                   {ativo.rentabilidadeTipo && (
                     <div>
-                      <span className="font-semibold text-[var(--color-text-secondary)] dark:text-[var(--color-text-dark-secondary)]">Tipo de Rentabilidade:</span>
+                      <span className="font-semibold text-[var(--color-text-secondary)] dark:text-[var(--color-text-dark-secondary)] block mb-1">Rentabilidade</span>
                       <p className="capitalize">{ativo.rentabilidadeTipo.replace('_', ' ')}</p>
                     </div>
                   )}
                   {ativo.indexador && (
                     <div>
-                      <span className="font-semibold text-[var(--color-text-secondary)] dark:text-[var(--color-text-dark-secondary)]">Indexador:</span>
+                      <span className="font-semibold text-[var(--color-text-secondary)] dark:text-[var(--color-text-dark-secondary)] block mb-1">Indexador</span>
                       <p>{ativo.indexador}</p>
                     </div>
                   )}
                   {ativo.taxaPercentual && (
                     <div>
-                      <span className="font-semibold text-[var(--color-text-secondary)] dark:text-[var(--color-text-dark-secondary)]">Taxa Percentual:</span>
+                      <span className="font-semibold text-[var(--color-text-secondary)] dark:text-[var(--color-text-dark-secondary)] block mb-1">Taxa Percentual</span>
                       <p>{formatPercent(ativo.taxaPercentual / 100)}</p>
                     </div>
                   )}
                   {ativo.spread && (
                     <div>
-                      <span className="font-semibold text-[var(--color-text-secondary)] dark:text-[var(--color-text-dark-secondary)]">Spread:</span>
+                      <span className="font-semibold text-[var(--color-text-secondary)] dark:text-[var(--color-text-dark-secondary)] block mb-1">Spread</span>
                       <p>+{formatPercent(ativo.spread / 100)}</p>
                     </div>
                   )}
@@ -99,17 +183,99 @@ export function AtivoDetalhesModal() {
             )}
             
             {ativo.notas && (
-              <div className="col-span-2 mt-2 pt-2 border-t">
-                <span className="font-semibold text-[var(--color-text-secondary)] dark:text-[var(--color-text-dark-secondary)]">Notas:</span>
-                <p className="mt-1">{ativo.notas}</p>
+              <div className="bg-slate-50 dark:bg-slate-800/50 p-4 rounded-lg">
+                <span className="font-semibold text-[var(--color-text-secondary)] dark:text-[var(--color-text-dark-secondary)] block mb-1">Notas</span>
+                <p className="text-sm">{ativo.notas}</p>
               </div>
             )}
+
+            <div className="mt-6 border border-slate-200 dark:border-slate-800 rounded-lg p-4">
+              <h4 className="font-semibold mb-4 text-primary dark:text-text-dark-primary">
+                Histórico de Preços (Análise Técnica)
+              </h4>
+              {chartData.length > 0 ? (
+                <div className="h-[350px] w-full">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <LineChart data={chartData} margin={{ top: 5, right: 20, left: 20, bottom: 5 }}>
+                      <CartesianGrid strokeDasharray="3 3" opacity={0.3} />
+                      <XAxis 
+                        dataKey="label" 
+                        tick={{ fontSize: 11, fill: 'var(--color-text-secondary)' }}
+                        tickLine={false}
+                        axisLine={false}
+                        minTickGap={20}
+                      />
+                      <YAxis 
+                        domain={['auto', 'auto']}
+                        tickFormatter={(value) => formatCurrency(value)}
+                        tick={{ fontSize: 11, fill: 'var(--color-text-secondary)' }}
+                        tickLine={false}
+                        axisLine={false}
+                        width={70}
+                      />
+                      <Tooltip
+                        formatter={(value: any) => formatCurrency(Number(value))}
+                        contentStyle={{ 
+                          backgroundColor: 'var(--color-card-light)',
+                          borderColor: 'var(--color-border-light)',
+                          borderRadius: '8px',
+                          fontSize: '12px'
+                        }}
+                      />
+                      <Legend wrapperStyle={{ fontSize: '12px', paddingTop: '10px' }} />
+                      
+                      <Line 
+                        type="monotone" 
+                        dataKey="Preço" 
+                        stroke="var(--color-primary)" 
+                        strokeWidth={2} 
+                        dot={false}
+                        isAnimationActive={false}
+                      />
+                      <Line 
+                        type="monotone" 
+                        dataKey="MA7" 
+                        stroke="#f59e0b" // amber-500
+                        strokeWidth={1.5} 
+                        dot={false}
+                        strokeDasharray="4 2"
+                        isAnimationActive={false}
+                      />
+                      <Line 
+                        type="monotone" 
+                        dataKey="MA30" 
+                        stroke="#10b981" // emerald-500
+                        strokeWidth={1.5} 
+                        dot={false}
+                        strokeDasharray="4 2"
+                        isAnimationActive={false}
+                      />
+                      <Line 
+                        type="monotone" 
+                        dataKey="Tendência" 
+                        stroke="#ef4444" // red-500
+                        strokeWidth={1.5} 
+                        dot={false}
+                        strokeDasharray="3 3"
+                        isAnimationActive={false}
+                      />
+                    </LineChart>
+                  </ResponsiveContainer>
+                </div>
+              ) : (
+                <div className="h-[200px] flex items-center justify-center border border-dashed border-slate-300 dark:border-slate-700 rounded bg-slate-50 dark:bg-slate-800/30">
+                  <p className="text-sm text-slate-500 dark:text-slate-400">
+                    Nenhum dado histórico encontrado para este ativo.
+                  </p>
+                </div>
+              )}
+            </div>
           </div>
         ) : (
           <div className="py-8 text-center text-[var(--color-text-secondary)] dark:text-[var(--color-text-dark-secondary)]">Carregando...</div>
         )}
 
-        <div className="flex justify-end pt-4 border-t mt-4">
+        <div className="flex justify-end pt-4 border-t border-slate-200 dark:border-slate-800 mt-4">
           <Button onClick={closeDetalhesModal}>Fechar</Button>
         </div>
       </ModalContent>

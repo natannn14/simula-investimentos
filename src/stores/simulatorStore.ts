@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-
 export type Cenario = 'pessimista' | 'medio' | 'otimista' | 'personalizado';
+export type MetodoSimulacao = 'deterministico' | 'monte_carlo';
 
 export interface SimulacaoParametrosUI {
   horizonte: number;
@@ -15,17 +15,26 @@ export interface SimulacaoParametrosUI {
 
 interface SimulatorState {
   // Form State
+  metodo: MetodoSimulacao;
   parametros: SimulacaoParametrosUI;
   cenario: Cenario;
   taxaRendaPassiva: number; // monthly rate in % (e.g. 0.5)
+  
+  // Monte Carlo State
+  isSimulating: boolean;
+  simulationProgress: number;
+  monteCarloResultados: any | null; // We can use the worker type
   
   // Comparison State
   simulacoesSelecionadas: number[]; // IDs of simulations to compare
 
   // Actions
+  setMetodo: (metodo: MetodoSimulacao) => void;
   setParametros: (params: Partial<SimulacaoParametrosUI>) => void;
   setCenario: (cenario: Cenario) => void;
   setTaxaRendaPassiva: (taxa: number) => void;
+  setSimulating: (isSimulating: boolean, progress?: number) => void;
+  setMonteCarloResultados: (resultados: any | null) => void;
   toggleSimulacaoSelecionada: (id: number) => void;
   clearSimulacoesSelecionadas: () => void;
 }
@@ -39,6 +48,7 @@ const CENARIOS_PRESETS = {
 export const useSimulatorStore = create<SimulatorState>()(
   persist(
     (set) => ({
+      metodo: 'deterministico',
       parametros: {
         horizonte: 120, // 10 years
         aporteMensal: 1000,
@@ -50,7 +60,12 @@ export const useSimulatorStore = create<SimulatorState>()(
       },
       cenario: 'medio',
       taxaRendaPassiva: 0.5,
+      isSimulating: false,
+      simulationProgress: 0,
+      monteCarloResultados: null,
       simulacoesSelecionadas: [],
+
+      setMetodo: (metodo) => set({ metodo }),
 
       setParametros: (params) =>
         set((state) => ({
@@ -74,6 +89,12 @@ export const useSimulatorStore = create<SimulatorState>()(
 
       setTaxaRendaPassiva: (taxa) => set({ taxaRendaPassiva: taxa }),
 
+      setSimulating: (isSimulating, progress = 0) => 
+        set({ isSimulating, simulationProgress: progress }),
+        
+      setMonteCarloResultados: (resultados) => 
+        set({ monteCarloResultados: resultados }),
+
       toggleSimulacaoSelecionada: (id) =>
         set((state) => {
           const selected = state.simulacoesSelecionadas;
@@ -92,6 +113,7 @@ export const useSimulatorStore = create<SimulatorState>()(
     {
       name: 'simula-investimentos-simulator-store',
       partialize: (state) => ({ 
+        metodo: state.metodo,
         taxaRendaPassiva: state.taxaRendaPassiva,
         cenario: state.cenario,
         parametros: state.parametros 
