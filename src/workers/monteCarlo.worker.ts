@@ -58,9 +58,6 @@ self.onmessage = (e: MessageEvent<MonteCarloInput>) => {
     monthData[0][i] = initialValue;
   }
 
-  // Monthly contribution growth rate
-  const monthlyContributionGrowth = Math.pow(1 + contributionGrowthRate, 1 / 12) - 1;
-  
   // Perform simulation step-by-step
   // We process simulation batches to allow reporting progress
   const BATCH_SIZE = 500;
@@ -79,7 +76,8 @@ self.onmessage = (e: MessageEvent<MonteCarloInput>) => {
         const r = monthlyReturnMean + z * monthlyVolatility;
         
         currentCapital = currentCapital * (1 + r) + currentContrib;
-        currentContrib = currentContrib * (1 + monthlyContributionGrowth);
+        // O aporte aumenta uma vez por ano, como no cálculo de retorno fixo.
+        currentContrib = currentContrib * (month % 12 === 0 ? 1 + contributionGrowthRate : 1);
         
         monthData[month][sim] = currentCapital;
       }
