@@ -68,7 +68,7 @@ export function ConfiguracoesPage() {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <Card className="p-6">
           <div className="flex items-center gap-2 mb-4">
-            <Key className="h-5 w-5 text-primary" />
+            <Key className="h-5 w-5 text-primary dark:text-text-dark-primary" />
             <h2 className="text-lg font-semibold text-primary dark:text-text-dark-primary">
               Integração de Mercado
             </h2>

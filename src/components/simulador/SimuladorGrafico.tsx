@@ -48,7 +48,7 @@ export function SimuladorGrafico({ resultado }: SimuladorGraficoProps) {
   if (metodo === 'monte_carlo' && isSimulating) {
     return (
       <div className="flex h-[300px] items-center justify-center rounded-lg border border-dashed border-[var(--color-border-light)] dark:border-[var(--color-border-dark)]">
-        <p className="text-sm text-primary animate-pulse">
+        <p className="text-sm text-primary dark:text-text-dark-primary animate-pulse">
           Calculando 10.000 trajetórias estatísticas...
         </p>
       </div>

@@ -64,11 +64,11 @@ export function SimuladorComparacao() {
                 <div className="flex justify-between items-start mb-2">
                   <h4 className="font-medium text-primary dark:text-text-dark-primary truncate" title={sim.nome}>
                     {sim.nome}
-                    {sim.id === baseSim?.id && <span className="ml-2 text-xs bg-primary/20 text-primary px-1.5 py-0.5 rounded">Base</span>}
+                    {sim.id === baseSim?.id && <span className="ml-2 text-xs bg-primary/20 text-primary dark:text-text-dark-primary px-1.5 py-0.5 rounded">Base</span>}
                   </h4>
                   <div className="flex gap-1">
                     <button 
-                      className="text-primary hover:text-primary-dark p-1"
+                      className="text-primary dark:text-text-dark-primary p-1"
                       onClick={async () => {
                         if (sim.id) {
                           const { exportSimulationToPDF } = await import('@/services/reports/pdf');

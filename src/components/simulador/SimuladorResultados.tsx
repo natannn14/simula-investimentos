@@ -32,13 +32,13 @@ export function SimuladorResultados({ resultado }: SimuladorResultadosProps) {
     if (isSimulating) {
       return (
         <Card className="p-12 flex flex-col items-center justify-center text-center space-y-4">
-          <Loader2 className="w-12 h-12 animate-spin text-primary" />
+          <Loader2 className="w-12 h-12 animate-spin text-primary dark:text-text-dark-primary" />
           <h3 className="text-xl font-semibold text-primary dark:text-text-dark-primary">
             Rodando Simulação de Monte Carlo...
           </h3>
           <div className="w-full max-w-md bg-slate-200 dark:bg-slate-700 rounded-full h-4 overflow-hidden">
             <div 
-              className="bg-primary h-full transition-all duration-300"
+              className="bg-primary dark:bg-secondary h-full"
               style={{ width: `${simulationProgress}%` }}
             />
           </div>
