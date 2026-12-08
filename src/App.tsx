@@ -11,6 +11,7 @@ const SimuladorPage = lazy(() => import('@/pages/SimuladorPage').then((m) => ({ 
 const MetasPage = lazy(() => import('@/pages/MetasPage').then((m) => ({ default: m.MetasPage })));
 const RelatoriosPage = lazy(() => import('@/pages/RelatoriosPage').then((m) => ({ default: m.RelatoriosPage })));
 const ConfiguracoesPage = lazy(() => import('@/pages/ConfiguracoesPage').then((m) => ({ default: m.ConfiguracoesPage })));
+const NaoEncontradaPage = lazy(() => import('@/pages/NaoEncontradaPage').then((m) => ({ default: m.NaoEncontradaPage })));
 
 function App() {
   return (
@@ -24,6 +25,7 @@ function App() {
             <Route path="/metas" element={<MetasPage />} />
             <Route path="/relatorios" element={<RelatoriosPage />} />
             <Route path="/configuracoes" element={<ConfiguracoesPage />} />
+            <Route path="*" element={<NaoEncontradaPage />} />
           </Route>
         </Routes>
         <Toaster />

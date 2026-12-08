@@ -11,6 +11,7 @@ export function SimuladorPage() {
   const { parametros, metodo, setSimulating, setMonteCarloResultados } = useSimulatorStore();
   const [activeTab, setActiveTab] = useState<'simulador' | 'comparacao'>('simulador');
   const workerRef = useRef<Worker | null>(null);
+  const [erroCalculo, setErroCalculo] = useState(false);
 
   // Compute deterministic projection on the fly
   const projectionResult = useMemo(() => {
@@ -46,7 +47,16 @@ export function SimuladorPage() {
     
     async function runMonteCarlo() {
       setSimulating(true, 0);
-      
+      setErroCalculo(false);
+
+      const falhou = (err: unknown) => {
+        console.error("Monte Carlo Error:", err);
+        if (isCancelled) return;
+        setMonteCarloResultados(null);
+        setSimulating(false, 0);
+        setErroCalculo(true);
+      };
+
       try {
         // 1. Fetch assets and calculate aggregate portfolio stats
         const ativos = await db.ativos.toArray();
@@ -75,6 +85,8 @@ export function SimuladorPage() {
           }
         };
 
+        workerRef.current.onerror = falhou;
+
         // 3. Post message to start
         workerRef.current.postMessage({
           initialValue: parametros.valorInicial,
@@ -87,8 +99,7 @@ export function SimuladorPage() {
         });
 
       } catch (err) {
-        console.error("Monte Carlo Error:", err);
-        setSimulating(false, 0);
+        falhou(err);
       }
     }
 
@@ -157,6 +168,11 @@ export function SimuladorPage() {
               <SimuladorGrafico resultado={projectionResult} />
             </Card>
             
+            {metodo === 'monte_carlo' && erroCalculo && (
+              <p role="alert" className="rounded-md border border-red-300 bg-red-50 p-3 text-sm text-red-900 dark:border-red-800 dark:bg-red-900/20 dark:text-red-200">
+                Não foi possível calcular a simulação. Altere um dos valores ou recarregue a página.
+              </p>
+            )}
             <SimuladorResultados resultado={projectionResult} />
           </div>
         </div>
