@@ -1,96 +1,65 @@
-import {
-  LayoutDashboard,
-  TrendingUp,
-  Briefcase,
-  Target,
-} from 'lucide-react';
+import { useLiveQuery } from 'dexie-react-hooks';
+import { Link } from 'react-router-dom';
+import { AvisoSimulacao } from '@/components/AvisoSimulacao';
+import { CarteiraGrafico } from '@/components/carteira/CarteiraGrafico';
+import { Apresentacao } from '@/components/dashboard/Apresentacao';
+import { Button } from '@/components/ui/Button';
+import { Card } from '@/components/ui/Card';
+import { totalsByCurrency } from '@/domain/portfolio';
+import { db } from '@/services/database';
+import { formatCurrency, formatPercent } from '@/utils/format';
+
+const secundario = 'text-sm text-[var(--color-text-secondary)] dark:text-[var(--color-text-dark-secondary)]';
 
 export function DashboardPage() {
+  const ativos = useLiveQuery(() => db.ativos.toArray());
+  const metas = useLiveQuery(() => db.metas.toArray());
+
+  if (!ativos || !metas) return <p role="status">Carregando...</p>;
+  if (ativos.length === 0) return <Apresentacao />;
+
+  const emCarteira = ativos.filter((a) => a.ativo);
+  const metasAtivas = metas.filter((m) => m.status === 'ativa').length;
+
   return (
-    <div className="animate-fade-in">
-      <div className="mb-8">
-        <h1 className="text-2xl font-bold text-primary dark:text-text-dark-primary">
-          Dashboard
-        </h1>
-        <p className="mt-1 text-sm text-text-secondary dark:text-text-dark-secondary">
-          Visão geral do seu portfólio de investimentos
-        </p>
+    <div className="animate-fade-in space-y-6">
+      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+        <div>
+          <h1 className="text-2xl font-bold">Início</h1>
+          <p className={secundario}>Resumo da sua carteira</p>
+        </div>
+        <Button asChild>
+          <Link to="/simulador">Simular o futuro</Link>
+        </Button>
       </div>
 
-      {/* Placeholder cards */}
-      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-        {[
-          {
-            title: 'Patrimônio Total',
-            value: 'R$ —',
-            icon: LayoutDashboard,
-            color: 'text-secondary',
-            bg: 'bg-secondary/10',
-          },
-          {
-            title: 'Rentabilidade',
-            value: '— %',
-            icon: TrendingUp,
-            color: 'text-accent',
-            bg: 'bg-accent/10',
-          },
-          {
-            title: 'Ativos',
-            value: '—',
-            icon: Briefcase,
-            color: 'text-primary dark:text-blue-400',
-            bg: 'bg-primary/10 dark:bg-blue-400/10',
-          },
-          {
-            title: 'Metas Ativas',
-            value: '—',
-            icon: Target,
-            color: 'text-secondary',
-            bg: 'bg-secondary/10',
-          },
-        ].map((card) => (
-          <div
-            key={card.title}
-            className="rounded-xl border bg-card-light p-5 shadow-sm transition-shadow hover:shadow-md dark:bg-card-dark dark:border-border-dark"
-          >
-            <div className="flex items-center justify-between">
-              <p className="text-sm font-medium text-text-secondary dark:text-text-dark-secondary">
-                {card.title}
-              </p>
-              <div className={`rounded-lg p-2 ${card.bg}`}>
-                <card.icon className={`h-4 w-4 ${card.color}`} />
-              </div>
-            </div>
-            <p className="mt-3 text-2xl font-bold text-primary dark:text-text-dark-primary">
-              {card.value}
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {totalsByCurrency(emCarteira).map(({ moeda, investido, atual }) => (
+          <Card key={moeda} className="p-5">
+            <p className={secundario}>Patrimônio em {moeda}</p>
+            <p className="mt-2 text-2xl font-bold tabular-nums">{formatCurrency(atual, moeda)}</p>
+            <p className={secundario}>
+              {formatPercent(investido > 0 ? atual / investido - 1 : 0)} sobre o valor investido
             </p>
-          </div>
+          </Card>
         ))}
+        <Card className="p-5">
+          <p className={secundario}>Ativos na carteira</p>
+          <p className="mt-2 text-2xl font-bold">{emCarteira.length}</p>
+          <Link to="/carteira" className="text-sm underline underline-offset-4">Abrir carteira</Link>
+        </Card>
+        <Card className="p-5">
+          <p className={secundario}>Metas ativas</p>
+          <p className="mt-2 text-2xl font-bold">{metasAtivas}</p>
+          <Link to="/metas" className="text-sm underline underline-offset-4">Ver metas</Link>
+        </Card>
       </div>
 
-      {/* Placeholder chart area */}
-      <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-3">
-        <div className="col-span-2 rounded-xl border bg-card-light p-6 shadow-sm dark:bg-card-dark dark:border-border-dark">
-          <h2 className="text-lg font-semibold text-primary dark:text-text-dark-primary">
-            Evolução Patrimonial
-          </h2>
-          <div className="mt-4 flex h-64 items-center justify-center rounded-lg border-2 border-dashed border-border-light dark:border-border-dark">
-            <p className="text-sm text-text-secondary dark:text-text-dark-secondary">
-              Gráfico será implementado em fase posterior
-            </p>
-          </div>
-        </div>
-        <div className="rounded-xl border bg-card-light p-6 shadow-sm dark:bg-card-dark dark:border-border-dark">
-          <h2 className="text-lg font-semibold text-primary dark:text-text-dark-primary">
-            Alocação por Classe
-          </h2>
-          <div className="mt-4 flex h-64 items-center justify-center rounded-lg border-2 border-dashed border-border-light dark:border-border-dark">
-            <p className="text-sm text-text-secondary dark:text-text-dark-secondary">
-              Gráfico será implementado em fase posterior
-            </p>
-          </div>
-        </div>
+      <div className="max-w-md">
+        <CarteiraGrafico />
       </div>
+
+      <AvisoSimulacao />
     </div>
   );
 }
