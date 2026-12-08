@@ -9,6 +9,8 @@ export interface AssetStatistics {
   hasInsufficientData: boolean;
   historyLength: number; // in months
   weight: number; // weight in the portfolio
+  usedFallback: boolean; // sem histórico: retorno e oscilação são premissas padrão
+  usesMockData: boolean; // histórico sorteado, não veio do mercado
 }
 
 export interface PortfolioStatistics {
@@ -95,7 +97,9 @@ export async function getAssetStatistics(ativo: Ativo, totalPortfolioValue: numb
     monthlyVolatility,
     hasInsufficientData,
     historyLength,
-    weight
+    weight,
+    usedFallback: historyLength <= 1,
+    usesMockData: historyLength > 1 && recentHistory.some(md => md.fonte === 'mock')
   };
 }
 

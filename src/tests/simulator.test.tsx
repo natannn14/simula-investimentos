@@ -11,7 +11,7 @@ const resultado = calculateProjection({ initialValue: 1000, annualReturnRate: 0.
 
 const monteCarlo = (ativosEmReais: number, ativosEstrangeiros = 0) => ({
   percentiles: { p5: [0, 1], p25: [0, 1], p50: [0, 1], p75: [0, 1], p95: [0, 1] },
-  portfolioStats: { assetsStats: Array(ativosEmReais).fill({}), foreignCurrencyAssets: ativosEstrangeiros },
+  portfolioStats: { assetsStats: Array(ativosEmReais).fill({ ticker: 'FICT3', usedFallback: false, usesMockData: false, historyLength: 60 }), foreignCurrencyAssets: ativosEstrangeiros },
 });
 
 beforeEach(() => {

@@ -1,5 +1,5 @@
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
-import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { SimuladorPage } from '@/pages/SimuladorPage';
 import { useSimulatorStore } from '@/stores/simulatorStore';
 
@@ -23,8 +23,12 @@ class InlineWorker {
   }
 }
 
+// `terminate` do dublê não interrompe os lotes já agendados no módulo do worker.
+let ultimaMensagem = 0;
+
 beforeAll(async () => {
   vi.spyOn(self, 'postMessage').mockImplementation((message: unknown) => {
+    ultimaMensagem = Date.now();
     InlineWorker.current?.onmessage?.({ data: message });
   });
   await import('@/workers/monteCarlo.worker');
@@ -32,6 +36,11 @@ beforeAll(async () => {
   self.onmessage = null;
   vi.stubGlobal('Worker', InlineWorker);
 });
+
+// Sem esperar, um lote atrasado chamaria o postMessage real depois do fim do arquivo.
+afterAll(async () => {
+  await waitFor(() => expect(Date.now() - ultimaMensagem).toBeGreaterThan(500), { timeout: 20000 });
+}, 30000);
 
 beforeEach(() => {
   useSimulatorStore.setState(useSimulatorStore.getInitialState(), true);

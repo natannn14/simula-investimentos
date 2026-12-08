@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useSimulatorStore } from '@/stores';
-import { Card, Input, Label, Button } from '@/components/ui';
+import { Card, Label, Button } from '@/components/ui';
 import type { ProjectionResult } from '@/domain/finance/types';
 import { calculatePassiveIncome } from '@/domain/finance/projection';
 import { formatCurrency } from '@/utils/format';
@@ -8,6 +8,8 @@ import { Save, Loader2 } from 'lucide-react';
 import { db } from '@/services/database';
 import { useToastStore } from '@/stores';
 import { AvisoSimulacao } from '@/components/AvisoSimulacao';
+import { CampoTaxaPassiva } from './CampoTaxaPassiva';
+import { PremissasMonteCarlo } from './PremissasMonteCarlo';
 
 interface SimuladorResultadosProps {
   resultado: ProjectionResult | null;
@@ -15,8 +17,7 @@ interface SimuladorResultadosProps {
 
 export function SimuladorResultados({ resultado }: SimuladorResultadosProps) {
   const { 
-    taxaRendaPassiva, 
-    setTaxaRendaPassiva, 
+    taxaRendaPassiva,
     parametros,
     metodo,
     isSimulating,
@@ -74,6 +75,7 @@ export function SimuladorResultados({ resultado }: SimuladorResultadosProps) {
             Cadastre ativos na Carteira para ver cenários.
           </p>
         )}
+        <PremissasMonteCarlo ativos={monteCarloResultados.portfolioStats.assetsStats} />
         {foraDoCalculo > 0 && (
           <p className="text-sm text-[var(--color-text-secondary)] dark:text-[var(--color-text-dark-secondary)]">
             {foraDoCalculo} ativo(s) em outra moeda ficaram de fora: o app não converte câmbio.
@@ -109,7 +111,7 @@ export function SimuladorResultados({ resultado }: SimuladorResultadosProps) {
 
           <Card className="p-4 bg-secondary/5 dark:bg-secondary-light/5 border-secondary/20">
             <p className="text-sm font-medium text-text-secondary dark:text-text-dark-secondary">
-              Patrimônio Mediano (Real)
+              Mediana em dinheiro de hoje (inflação de {parametros.taxaInflacao.toLocaleString('pt-BR')}% ao ano)
             </p>
             <p className="mt-2 text-2xl font-bold text-secondary dark:text-text-dark-primary">
               {formatCurrency(p50Real)}
@@ -130,14 +132,7 @@ export function SimuladorResultados({ resultado }: SimuladorResultadosProps) {
             <div className="flex items-center gap-2">
               <Label htmlFor="taxaRendaPassiva" className="whitespace-nowrap">Taxa Mensal:</Label>
               <div className="relative w-24">
-                <Input 
-                  id="taxaRendaPassiva" 
-                  type="number" 
-                  step="0.1" 
-                  value={taxaRendaPassiva}
-                  onChange={(e) => setTaxaRendaPassiva(parseFloat(e.target.value) || 0)}
-                  className="text-right pr-8"
-                />
+                <CampoTaxaPassiva className="text-right pr-8" />
                 <span className="absolute right-3 top-1/2 -translate-y-1/2 text-sm text-[var(--color-text-secondary)]">%</span>
               </div>
             </div>
@@ -261,14 +256,7 @@ export function SimuladorResultados({ resultado }: SimuladorResultadosProps) {
           <div className="flex items-center gap-2">
             <Label htmlFor="taxaRendaPassiva" className="whitespace-nowrap">Taxa Mensal:</Label>
             <div className="relative w-24">
-              <Input 
-                id="taxaRendaPassiva" 
-                type="number" 
-                step="0.1" 
-                value={taxaRendaPassiva}
-                onChange={(e) => setTaxaRendaPassiva(parseFloat(e.target.value) || 0)}
-                className="text-right pr-8"
-              />
+              <CampoTaxaPassiva className="text-right pr-8" />
               <span className="absolute right-3 top-1/2 -translate-y-1/2 text-sm text-[var(--color-text-secondary)]">%</span>
             </div>
           </div>

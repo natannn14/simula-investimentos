@@ -118,6 +118,29 @@ export function SimuladorForm() {
         </div>
       </div>
 
+      {watchAllFields.metodo === 'monte_carlo' && (
+        <div className="space-y-2 pt-4 border-t border-[var(--color-border-light)] dark:border-[var(--color-border-dark)]">
+          <Label htmlFor="taxaInflacao">Inflação Anual (%)</Label>
+          <Input
+            id="taxaInflacao"
+            type="number"
+            step="0.1"
+            {...register('taxaInflacao', {
+              valueAsNumber: true,
+              // Mexer aqui deixa de ser um dos cenários prontos.
+              onChange: () => {
+                setValue('cenario', 'personalizado');
+                setCenario('personalizado');
+              },
+            })}
+          />
+          <p className="text-xs text-[var(--color-text-secondary)] dark:text-[var(--color-text-dark-secondary)]">
+            Usada para mostrar o resultado em dinheiro de hoje.
+          </p>
+          {errors.taxaInflacao && <p className="text-xs text-red-500">{errors.taxaInflacao.message}</p>}
+        </div>
+      )}
+
       {watchAllFields.metodo === 'deterministico' && (
         <div className="space-y-4 pt-4 border-t border-[var(--color-border-light)] dark:border-[var(--color-border-dark)]">
           <h3 className="text-lg font-semibold text-primary dark:text-text-dark-primary">Cenário Macroeconômico</h3>
