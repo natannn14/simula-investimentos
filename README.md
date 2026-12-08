@@ -41,7 +41,6 @@ Outros comandos:
 
 ## Limitações conhecidas
 
-- **O modo Monte Carlo tem um erro conhecido, ainda sem correção:** com valores digitados no formulário, o resultado pode sair muito errado. O teste [`monteCarlo.form.test.tsx`](src/tests/monteCarlo.form.test.tsx) reproduz o problema e está marcado como falha esperada.
 - Não há conversão de câmbio. Os totais ficam separados por moeda e o Monte Carlo usa só os ativos em reais.
 - O cálculo de retorno fixo na tela não considera impostos, taxas nem dividendos.
 - Os dados ficam só no navegador. Limpar os dados do site apaga a carteira.
