@@ -1,60 +1,70 @@
 import { useLiveQuery } from "dexie-react-hooks";
 import { db } from "@/services/database";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui";
-import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip, Legend } from "recharts";
+import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from "recharts";
+import { totalsByCurrency } from "@/domain/portfolio";
+import { formatCurrency, formatPercent } from "@/utils/format";
 
-const COLORS = ['#0088FE', '#00C49F', '#FFBB28', '#FF8042', '#8884d8', '#82ca9d', '#ffc658'];
+const COLORS = ['#0F766E', '#2563EB', '#D97706', '#7C3AED', '#DC2626', '#4D7C0F'];
+
+const CLASSES: Record<string, string> = {
+  renda_variavel: 'Renda variável',
+  renda_fixa: 'Renda fixa',
+  multimercado: 'Multimercado',
+  cambial: 'Cambial',
+  cripto: 'Cripto',
+  alternativo: 'Alternativo',
+};
 
 export function CarteiraGrafico() {
   const ativos = useLiveQuery(() => db.ativos.filter(a => a.ativo).toArray());
 
   if (!ativos || ativos.length === 0) return null;
 
-  // Group by class
-  const classMap = new Map<string, number>();
-  ativos.forEach(ativo => {
-    const valor = ativo.quantidade * ativo.precoAtual;
-    const current = classMap.get(ativo.classe) || 0;
-    classMap.set(ativo.classe, current + valor);
+  // Um gráfico por moeda: valores em moedas diferentes não se somam.
+  const grupos = totalsByCurrency(ativos).map(({ moeda, atual }) => {
+    const porClasse = new Map<string, number>();
+    ativos.filter(a => a.moeda === moeda).forEach(a => {
+      porClasse.set(a.classe, (porClasse.get(a.classe) || 0) + a.quantidade * a.precoAtual);
+    });
+    const data = Array.from(porClasse.entries())
+      .filter(([, value]) => value > 0)
+      .map(([classe, value]) => ({ name: CLASSES[classe] ?? classe, value }));
+    return { moeda, total: atual, data };
   });
 
-  const data = Array.from(classMap.entries())
-    .map(([name, value]) => ({ name: name.replace('_', ' ').toUpperCase(), value }))
-    .filter(d => d.value > 0);
-
   return (
-    <Card className="col-span-3">
+    <Card>
       <CardHeader>
         <CardTitle>Alocação por Classe</CardTitle>
       </CardHeader>
-      <CardContent>
-        <div className="h-[300px] w-full">
-          <ResponsiveContainer width="100%" height="100%">
-            <PieChart>
-              <Pie
-                data={data}
-                cx="50%"
-                cy="50%"
-                labelLine={false}
-                outerRadius={100}
-                fill="#8884d8"
-                dataKey="value"
-                label={({ name, percent }: { name?: string; percent?: number }) => `${name || ''} ${((percent || 0) * 100).toFixed(1)}%`}
-              >
-                {data.map((_, index) => (
-                  <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
-                ))}
-              </Pie>
-              <Tooltip formatter={(value: any) => {
-                if (typeof value === 'number') {
-                  return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(value);
-                }
-                return value;
-              }} />
-              <Legend />
-            </PieChart>
-          </ResponsiveContainer>
-        </div>
+      <CardContent className="space-y-6">
+        {grupos.map(({ moeda, total, data }) => (
+          <div key={moeda}>
+            {grupos.length > 1 && <p className="text-sm font-medium">Ativos em {moeda}</p>}
+            <div className="h-44 w-full" aria-hidden="true">
+              <ResponsiveContainer width="100%" height="100%">
+                <PieChart>
+                  <Pie data={data} dataKey="value" outerRadius="90%" innerRadius="55%">
+                    {data.map((slice, index) => (
+                      <Cell key={slice.name} fill={COLORS[index % COLORS.length]} />
+                    ))}
+                  </Pie>
+                  <Tooltip formatter={(value) => formatCurrency(Number(value), moeda)} />
+                </PieChart>
+              </ResponsiveContainer>
+            </div>
+            <ul className="mt-2 space-y-1 text-sm">
+              {data.map((slice, index) => (
+                <li key={slice.name} className="flex items-center gap-2">
+                  <span className="h-3 w-3 shrink-0 rounded-sm" style={{ background: COLORS[index % COLORS.length] }} />
+                  <span className="flex-1">{slice.name}</span>
+                  <span className="tabular-nums">{formatPercent(total > 0 ? slice.value / total : 0)}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
       </CardContent>
     </Card>
   );

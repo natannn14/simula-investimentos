@@ -138,11 +138,11 @@ export function AtivoDetalhesModal() {
               </div>
               <div>
                 <span className="font-semibold text-[var(--color-text-secondary)] dark:text-[var(--color-text-dark-secondary)] block mb-1">Preço Médio</span>
-                <p>{formatCurrency(ativo.precoMedio)}</p>
+                <p>{formatCurrency(ativo.precoMedio, ativo.moeda)}</p>
               </div>
               <div>
                 <span className="font-semibold text-[var(--color-text-secondary)] dark:text-[var(--color-text-dark-secondary)] block mb-1">Preço Atual</span>
-                <p>{formatCurrency(ativo.precoAtual)}</p>
+                <p>{formatCurrency(ativo.precoAtual, ativo.moeda)}</p>
               </div>
               <div>
                 <span className="font-semibold text-[var(--color-text-secondary)] dark:text-[var(--color-text-dark-secondary)] block mb-1">Data da Compra</span>
@@ -207,14 +207,14 @@ export function AtivoDetalhesModal() {
                       />
                       <YAxis 
                         domain={['auto', 'auto']}
-                        tickFormatter={(value) => formatCurrency(value)}
+                        tickFormatter={(value) => formatCurrency(value, ativo.moeda)}
                         tick={{ fontSize: 11, fill: 'var(--color-text-secondary)' }}
                         tickLine={false}
                         axisLine={false}
                         width={70}
                       />
                       <Tooltip
-                        formatter={(value: any) => formatCurrency(Number(value))}
+                        formatter={(value: any) => formatCurrency(Number(value), ativo.moeda)}
                         contentStyle={{ 
                           backgroundColor: 'var(--color-card-light)',
                           borderColor: 'var(--color-border-light)',

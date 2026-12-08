@@ -2,6 +2,7 @@ import * as XLSX from 'xlsx';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import { db } from '@/services/database';
+import { totalsByCurrency } from '@/domain/portfolio';
 import { formatCurrency, formatDate, formatDateTime, formatPercent } from '@/utils/format';
 
 export async function exportToExcel() {
@@ -15,6 +16,7 @@ export async function exportToExcel() {
     'Tipo': a.tipo,
     'Classe': a.classe,
     'Status': a.ativo ? 'Ativo' : 'Inativo',
+    'Moeda': a.moeda,
     'Quantidade': a.quantidade,
     'Preço Médio': a.precoMedio,
     'Preço Atual': a.precoAtual,
@@ -105,19 +107,20 @@ export async function exportPortfolioToPDF() {
   doc.setTextColor(100);
   doc.text(`Gerado em: ${formatDateTime(new Date().toISOString())}`, 14, 30);
   
-  // Patrimônio Total
-  const total = ativos.reduce((acc, ativo) => acc + (ativo.quantidade * ativo.precoAtual), 0);
+  // Patrimônio por moeda (sem conversão de câmbio)
+  const totais = totalsByCurrency(ativos);
   doc.setFontSize(14);
   doc.setTextColor(0);
-  doc.text(`Patrimônio Total: ${formatCurrency(total)}`, 14, 45);
+  const resumo = totais.map((t) => formatCurrency(t.atual, t.moeda)).join(' | ');
+  doc.text(`Patrimônio Total: ${resumo || formatCurrency(0)}`, 14, 45);
 
   const tableData = ativos.map(a => [
     a.ticker,
     a.classe.toUpperCase(),
     a.quantidade.toLocaleString(),
-    formatCurrency(a.precoMedio),
-    formatCurrency(a.precoAtual),
-    formatCurrency(a.quantidade * a.precoAtual),
+    formatCurrency(a.precoMedio, a.moeda),
+    formatCurrency(a.precoAtual, a.moeda),
+    formatCurrency(a.quantidade * a.precoAtual, a.moeda),
     formatPercent((a.precoAtual / a.precoMedio) - 1)
   ]);
 
@@ -136,18 +139,19 @@ export async function exportPortfolioToPDF() {
   doc.setTextColor(0);
   doc.text("Composição por Classe", 14, compY);
 
-  const classTotals: Record<string, number> = {};
-  ativos.forEach(a => {
-    classTotals[a.classe] = (classTotals[a.classe] || 0) + (a.quantidade * a.precoAtual);
+  const classTableData = totais.flatMap(({ moeda, atual }) => {
+    const porClasse: Record<string, number> = {};
+    ativos.filter(a => a.moeda === moeda).forEach(a => {
+      porClasse[a.classe] = (porClasse[a.classe] || 0) + (a.quantidade * a.precoAtual);
+    });
+    return Object.entries(porClasse)
+      .sort(([, a], [, b]) => b - a)
+      .map(([classe, valor]) => [
+        classe.toUpperCase(),
+        formatCurrency(valor, moeda),
+        formatPercent(atual > 0 ? (valor / atual) : 0)
+      ]);
   });
-
-  const classTableData = Object.entries(classTotals)
-    .sort(([, a], [, b]) => b - a)
-    .map(([classe, valor]) => [
-      classe.toUpperCase(),
-      formatCurrency(valor),
-      formatPercent(total > 0 ? (valor / total) : 0)
-    ]);
 
   autoTable(doc, {
     startY: compY + 5,

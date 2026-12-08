@@ -4,6 +4,7 @@ import { db } from "@/services/database";
 import { Card, CardContent, CardHeader, CardTitle, Button } from "@/components/ui";
 import { formatCurrency, formatPercent } from "@/utils/format";
 import { generateMockMarketData } from "@/domain/finance/statistics";
+import { totalsByCurrency } from "@/domain/portfolio";
 import { useToastStore } from "@/stores";
 import { DatabaseZap, Loader2 } from "lucide-react";
 
@@ -16,11 +17,9 @@ export function CarteiraResumo() {
   if (!ativos) return null;
 
   const ativosFiltrados = ativos.filter(a => a.ativo);
-  const totalInvestido = ativosFiltrados.reduce((acc, a) => acc + (a.quantidade * a.precoMedio), 0);
-  const totalAtual = ativosFiltrados.reduce((acc, a) => acc + (a.quantidade * a.precoAtual), 0);
-  
-  const lucro = totalAtual - totalInvestido;
-  const rentabilidade = totalInvestido > 0 ? (lucro / totalInvestido) : 0;
+  const totais = totalsByCurrency(ativosFiltrados);
+  // Carteira vazia continua mostrando um zero em reais.
+  const porMoeda = totais.length > 0 ? totais : [{ moeda: 'BRL' as const, investido: 0, atual: 0 }];
 
   const handleGenerateMock = async () => {
     try {
@@ -96,16 +95,20 @@ export function CarteiraResumo() {
           [MOCK / DADOS FICTÍCIOS] Gerar Histórico
         </Button>
       </div>
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-4 md:grid-cols-3">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Patrimônio Atual</CardTitle>
           </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{formatCurrency(totalAtual)}</div>
-            <p className="text-xs text-[var(--color-text-secondary)] dark:text-[var(--color-text-dark-secondary)] mt-1">
-              Total investido: {formatCurrency(totalInvestido)}
-            </p>
+          <CardContent className="space-y-3">
+            {porMoeda.map(({ moeda, investido, atual }) => (
+              <div key={moeda}>
+                <div className="text-2xl font-bold">{formatCurrency(atual, moeda)}</div>
+                <p className="text-xs text-[var(--color-text-secondary)] dark:text-[var(--color-text-dark-secondary)] mt-1">
+                  Total investido: {formatCurrency(investido, moeda)}
+                </p>
+              </div>
+            ))}
           </CardContent>
         </Card>
 
@@ -113,13 +116,20 @@ export function CarteiraResumo() {
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Resultado</CardTitle>
           </CardHeader>
-          <CardContent>
-            <div className={`text-2xl font-bold ${lucro >= 0 ? 'text-green-500' : 'text-red-500'}`}>
-              {lucro > 0 ? '+' : ''}{formatCurrency(lucro)}
-            </div>
-            <p className="text-xs text-[var(--color-text-secondary)] dark:text-[var(--color-text-dark-secondary)] mt-1">
-              {formatPercent(rentabilidade)} de rentabilidade global
-            </p>
+          <CardContent className="space-y-3">
+            {porMoeda.map(({ moeda, investido, atual }) => {
+              const lucro = atual - investido;
+              return (
+                <div key={moeda}>
+                  <div className={`text-2xl font-bold ${lucro >= 0 ? 'text-green-500' : 'text-red-500'}`}>
+                    {lucro > 0 ? '+' : ''}{formatCurrency(lucro, moeda)}
+                  </div>
+                  <p className="text-xs text-[var(--color-text-secondary)] dark:text-[var(--color-text-dark-secondary)] mt-1">
+                    {formatPercent(investido > 0 ? lucro / investido : 0)} de rentabilidade
+                  </p>
+                </div>
+              );
+            })}
           </CardContent>
         </Card>
 
@@ -134,19 +144,12 @@ export function CarteiraResumo() {
             </p>
           </CardContent>
         </Card>
-
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Status</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">Ativa</div>
-            <p className="text-xs text-[var(--color-text-secondary)] dark:text-[var(--color-text-dark-secondary)] mt-1">
-              Carteira consolidada
-            </p>
-          </CardContent>
-        </Card>
       </div>
+      {porMoeda.length > 1 && (
+        <p className="text-xs text-[var(--color-text-secondary)] dark:text-[var(--color-text-dark-secondary)]">
+          Os totais ficam separados por moeda porque o app não faz conversão de câmbio.
+        </p>
+      )}
     </div>
   );
 }

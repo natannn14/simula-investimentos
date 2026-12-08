@@ -16,6 +16,7 @@ export interface PortfolioStatistics {
   weightedVolatility: number;
   hasInsufficientData: boolean; // true if ANY asset used fallback
   assetsStats: AssetStatistics[];
+  foreignCurrencyAssets: number; // ativos fora do cálculo por não estarem em reais
 }
 
 /**
@@ -34,15 +35,22 @@ function calculateMeanAndStdDev(values: number[]): { mean: number; stdDev: numbe
 }
 
 /**
+ * Ordena o histórico por data e descarta os pontos fictícios quando há dados reais.
+ */
+export function selectHistory(history: MarketData[]): MarketData[] {
+  const real = history.filter(md => md.fonte !== 'mock');
+  const chosen = real.length > 0 ? real : history;
+  return [...chosen].sort((a, b) => new Date(a.data).getTime() - new Date(b.data).getTime());
+}
+
+/**
  * Computes historical returns for a given asset from MarketData.
  * Limit to last 60 months. 
  */
 export async function getAssetStatistics(ativo: Ativo, totalPortfolioValue: number): Promise<AssetStatistics> {
   const weight = totalPortfolioValue > 0 ? (ativo.precoAtual * ativo.quantidade) / totalPortfolioValue : 0;
   
-  // Fetch market data sorted by date (ascending conceptually, we'll sort manually to be sure)
-  const history = await db.marketData.where('ticker').equals(ativo.ticker).toArray();
-  history.sort((a, b) => new Date(a.data).getTime() - new Date(b.data).getTime());
+  const history = selectHistory(await db.marketData.where('ticker').equals(ativo.ticker).toArray());
   
   // Get up to the last 60 months of data
   const recentHistory = history.slice(-61); // Need 61 prices for 60 returns if we calculate from price, but DB has `variacao` which is already the return!
@@ -98,7 +106,9 @@ export async function getAssetStatistics(ativo: Ativo, totalPortfolioValue: numb
  */
 export async function calculatePortfolioStatistics(ativos: Ativo[]): Promise<PortfolioStatistics> {
   // Filter only active assets
-  const activeAtivos = ativos.filter(a => a.ativo);
+  const allActive = ativos.filter(a => a.ativo);
+  // O simulador trabalha em reais e o app não tem câmbio para converter.
+  const activeAtivos = allActive.filter(a => a.moeda === 'BRL');
   const totalValue = activeAtivos.reduce((sum, a) => sum + (a.precoAtual * a.quantidade), 0);
 
   const statsPromises = activeAtivos.map(a => getAssetStatistics(a, totalValue));
@@ -122,7 +132,8 @@ export async function calculatePortfolioStatistics(ativos: Ativo[]): Promise<Por
     weightedMeanReturn,
     weightedVolatility,
     hasInsufficientData,
-    assetsStats
+    assetsStats,
+    foreignCurrencyAssets: allActive.length - activeAtivos.length
   };
 }
 

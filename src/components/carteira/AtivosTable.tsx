@@ -14,6 +14,7 @@ import {
 import { Button } from "@/components/ui/Button";
 import { Eye, Edit2, ToggleLeft, ToggleRight, Trash2 } from "lucide-react";
 import { formatCurrency, formatPercent } from "@/utils/format";
+import { totalsByCurrency } from "@/domain/portfolio";
 import {
   Modal,
   ModalContent,
@@ -32,7 +33,7 @@ export function AtivosTable() {
   if (!ativos) return <div className="p-4 text-center">Carregando carteira...</div>;
   if (ativos.length === 0) return <div className="p-4 text-center">Nenhum ativo cadastrado.</div>;
 
-  const totalValor = ativos.reduce((acc, ativo) => acc + (ativo.quantidade * ativo.precoAtual), 0);
+  const totalPorMoeda = new Map(totalsByCurrency(ativos).map((t) => [t.moeda, t.atual]));
 
   const handleToggleAtivo = async (id: number, currentStatus: boolean) => {
     try {
@@ -73,6 +74,7 @@ export function AtivosTable() {
         <TableBody>
           {ativos.map((ativo) => {
             const valorTotal = ativo.quantidade * ativo.precoAtual;
+            const totalValor = totalPorMoeda.get(ativo.moeda) ?? 0;
             const participacao = totalValor > 0 ? valorTotal / totalValor : 0;
             const isAtivo = ativo.ativo;
 
@@ -81,9 +83,9 @@ export function AtivosTable() {
                 <TableCell className="font-medium">{ativo.ticker}</TableCell>
                 <TableCell className="uppercase text-xs">{ativo.tipo.replace('_', ' ')}</TableCell>
                 <TableCell className="text-right">{ativo.quantidade.toLocaleString()}</TableCell>
-                <TableCell className="text-right">{formatCurrency(ativo.precoMedio)}</TableCell>
-                <TableCell className="text-right">{formatCurrency(ativo.precoAtual)}</TableCell>
-                <TableCell className="text-right">{formatCurrency(valorTotal)}</TableCell>
+                <TableCell className="text-right">{formatCurrency(ativo.precoMedio, ativo.moeda)}</TableCell>
+                <TableCell className="text-right">{formatCurrency(ativo.precoAtual, ativo.moeda)}</TableCell>
+                <TableCell className="text-right">{formatCurrency(valorTotal, ativo.moeda)}</TableCell>
                 <TableCell className="text-right">{formatPercent(participacao)}</TableCell>
                 <TableCell>
                   <div className="flex items-center justify-center gap-1">
