@@ -45,6 +45,18 @@ const CENARIOS_PRESETS = {
   otimista: { taxaRetornoAnual: 15, taxaInflacao: 3 },
 };
 
+/** Versões antigas salvavam texto no navegador: converte e descarta o que não for número. */
+function lerParametros(salvos: Record<string, unknown> | undefined, padrao: SimulacaoParametrosUI) {
+  const parametros = { ...padrao, ...salvos } as Record<string, unknown>;
+  for (const [campo, valorPadrao] of Object.entries(padrao)) {
+    if (typeof valorPadrao !== 'number') continue;
+    const valor = parametros[campo];
+    const numero = valor === '' || valor === null ? NaN : Number(valor);
+    parametros[campo] = Number.isFinite(numero) ? numero : valorPadrao;
+  }
+  return parametros as unknown as SimulacaoParametrosUI;
+}
+
 export const useSimulatorStore = create<SimulatorState>()(
   persist(
     (set) => ({
@@ -112,6 +124,14 @@ export const useSimulatorStore = create<SimulatorState>()(
     }),
     {
       name: 'simula-investimentos-simulator-store',
+      merge: (persisted, current) => {
+        const salvo = (persisted ?? {}) as Partial<SimulatorState>;
+        return {
+          ...current,
+          ...salvo,
+          parametros: lerParametros(salvo.parametros as unknown as Record<string, unknown>, current.parametros),
+        };
+      },
       partialize: (state) => ({ 
         metodo: state.metodo,
         taxaRendaPassiva: state.taxaRendaPassiva,

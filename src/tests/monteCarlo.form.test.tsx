@@ -1,4 +1,4 @@
-import { render, fireEvent, waitFor } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { SimuladorPage } from '@/pages/SimuladorPage';
 import { useSimulatorStore } from '@/stores/simulatorStore';
@@ -60,8 +60,7 @@ describe('Monte Carlo pelo formulário', () => {
     expect(await medianaFinal()).toBeCloseTo(120000);
   }, 30000);
 
-  // BUG CONHECIDO. Troque `it.fails` por `it`, veja o teste falhar e corrija.
-  it.fails('usa os valores digitados: R$ 10.000 + 120 aportes de R$ 500', async () => {
+  it('usa os valores digitados: R$ 10.000 + 120 aportes de R$ 500', async () => {
     render(<SimuladorPage />);
     await medianaFinal();
 
@@ -70,4 +69,36 @@ describe('Monte Carlo pelo formulário', () => {
 
     expect(await medianaFinal()).toBeCloseTo(70000);
   }, 30000);
+
+  it('grava números no store, inclusive no horizonte', async () => {
+    render(<SimuladorPage />);
+
+    type('horizonte', '24');
+
+    await waitFor(() => expect(useSimulatorStore.getState().parametros.horizonte).toBe(24));
+  }, 30000);
+
+  it('com um campo apagado, mantém o último valor válido e avisa', async () => {
+    render(<SimuladorPage />);
+
+    type('aporteMensal', '');
+
+    expect(await screen.findByText('Preencha um número')).toBeInTheDocument();
+    expect(useSimulatorStore.getState().parametros.aporteMensal).toBe(1000);
+  }, 30000);
+
+  it('converte valores que ficaram salvos como texto no navegador', async () => {
+    localStorage.setItem(
+      useSimulatorStore.persist.getOptions().name!,
+      JSON.stringify({ state: { parametros: { valorInicial: '10000', aporteMensal: '', horizonte: '120' } }, version: 0 }),
+    );
+
+    await useSimulatorStore.persist.rehydrate();
+
+    const { parametros } = useSimulatorStore.getState();
+    expect(parametros.valorInicial).toBe(10000);
+    expect(parametros.horizonte).toBe(120);
+    expect(parametros.aporteMensal).toBe(1000);
+    expect(parametros.taxaInflacao).toBe(4.5);
+  });
 });

@@ -1,28 +1,34 @@
 import { useEffect } from 'react';
-import { useForm, Controller } from 'react-hook-form';
+import { useForm, useWatch, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { useSimulatorStore, type Cenario, type MetodoSimulacao } from '@/stores';
 import { Input, Label, Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui';
 
+// Com `valueAsNumber`, um campo vazio chega como NaN e é recusado com este aviso.
+const numero = () => z.coerce.number<number>({ error: 'Preencha um número' });
+
 const formSchema = z.object({
   metodo: z.enum(['deterministico', 'monte_carlo']),
-  valorInicial: z.coerce.number<number>().min(0, 'Valor deve ser positivo'),
-  aporteMensal: z.coerce.number<number>().min(0, 'Aporte deve ser positivo'),
-  taxaCrescimentoAporte: z.coerce.number<number>().min(0, 'Taxa não pode ser negativa'),
-  horizonte: z.coerce.number<number>().min(1, 'Mínimo de 1 mês').max(600, 'Máximo 50 anos (600 meses)'),
-  taxaRetornoAnual: z.coerce.number<number>(),
-  taxaInflacao: z.coerce.number<number>(),
+  valorInicial: numero().min(0, 'Valor deve ser positivo'),
+  aporteMensal: numero().min(0, 'Aporte deve ser positivo'),
+  taxaCrescimentoAporte: numero().min(0, 'Taxa não pode ser negativa'),
+  horizonte: numero().int('Use meses inteiros').min(1, 'Mínimo de 1 mês').max(600, 'Máximo 50 anos (600 meses)'),
+  taxaRetornoAnual: numero(),
+  taxaInflacao: numero(),
   cenario: z.enum(['pessimista', 'medio', 'otimista', 'personalizado']),
 });
 
 export type SimuladorFormValues = z.infer<typeof formSchema>;
 
+const parametrosSchema = formSchema.omit({ metodo: true, cenario: true });
+
 export function SimuladorForm() {
   const { parametros, cenario, metodo, setParametros, setCenario, setMetodo } = useSimulatorStore();
 
-  const { register, control, watch, setValue, formState: { errors } } = useForm<SimuladorFormValues>({
+  const { register, control, setValue, formState: { errors } } = useForm<SimuladorFormValues>({
     resolver: zodResolver(formSchema),
+    mode: 'onChange',
     defaultValues: {
       ...parametros,
       cenario,
@@ -30,28 +36,17 @@ export function SimuladorForm() {
     },
   });
 
-  const watchAllFields = watch();
+  const watchAllFields = useWatch({ control }) as SimuladorFormValues;
+  const { valorInicial, aporteMensal, taxaCrescimentoAporte, horizonte, taxaRetornoAnual, taxaInflacao } = watchAllFields;
   
+  // O formulário nunca é enviado, então a validação é feita aqui: só valores
+  // válidos, já convertidos para número, chegam ao store e aos cálculos.
   useEffect(() => {
-    if (watchAllFields.horizonte > 0) {
-      setParametros({
-        valorInicial: watchAllFields.valorInicial,
-        aporteMensal: watchAllFields.aporteMensal,
-        taxaCrescimentoAporte: watchAllFields.taxaCrescimentoAporte,
-        horizonte: watchAllFields.horizonte,
-        taxaRetornoAnual: watchAllFields.taxaRetornoAnual,
-        taxaInflacao: watchAllFields.taxaInflacao,
-      });
-    }
-  }, [
-    watchAllFields.valorInicial,
-    watchAllFields.aporteMensal,
-    watchAllFields.taxaCrescimentoAporte,
-    watchAllFields.horizonte,
-    watchAllFields.taxaRetornoAnual,
-    watchAllFields.taxaInflacao,
-    setParametros
-  ]);
+    const resultado = parametrosSchema.safeParse({
+      valorInicial, aporteMensal, taxaCrescimentoAporte, horizonte, taxaRetornoAnual, taxaInflacao,
+    });
+    if (resultado.success) setParametros(resultado.data);
+  }, [valorInicial, aporteMensal, taxaCrescimentoAporte, horizonte, taxaRetornoAnual, taxaInflacao, setParametros]);
 
   return (
     <form className="space-y-6">
@@ -96,28 +91,28 @@ export function SimuladorForm() {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="space-y-2">
             <Label htmlFor="valorInicial">Patrimônio Inicial (R$)</Label>
-            <Input id="valorInicial" type="number" step="0.01" {...register('valorInicial')} />
+            <Input id="valorInicial" type="number" step="0.01" {...register('valorInicial', { valueAsNumber: true })} />
             {errors.valorInicial && <p className="text-xs text-red-500">{errors.valorInicial.message}</p>}
           </div>
           
           <div className="space-y-2">
             <Label htmlFor="horizonte">Horizonte (meses)</Label>
-            <Input id="horizonte" type="number" {...register('horizonte')} />
+            <Input id="horizonte" type="number" {...register('horizonte', { valueAsNumber: true })} />
             <p className="text-xs text-[var(--color-text-secondary)] dark:text-[var(--color-text-dark-secondary)]">
-              {(watchAllFields.horizonte / 12).toFixed(1)} anos
+              {Number.isFinite(watchAllFields.horizonte) ? `${(watchAllFields.horizonte / 12).toFixed(1)} anos` : ''}
             </p>
             {errors.horizonte && <p className="text-xs text-red-500">{errors.horizonte.message}</p>}
           </div>
 
           <div className="space-y-2">
             <Label htmlFor="aporteMensal">Aporte Mensal (R$)</Label>
-            <Input id="aporteMensal" type="number" step="0.01" {...register('aporteMensal')} />
+            <Input id="aporteMensal" type="number" step="0.01" {...register('aporteMensal', { valueAsNumber: true })} />
             {errors.aporteMensal && <p className="text-xs text-red-500">{errors.aporteMensal.message}</p>}
           </div>
 
           <div className="space-y-2">
             <Label htmlFor="taxaCrescimentoAporte">Aumento Anual Aporte (%)</Label>
-            <Input id="taxaCrescimentoAporte" type="number" step="0.1" {...register('taxaCrescimentoAporte')} />
+            <Input id="taxaCrescimentoAporte" type="number" step="0.1" {...register('taxaCrescimentoAporte', { valueAsNumber: true })} />
             {errors.taxaCrescimentoAporte && <p className="text-xs text-red-500">{errors.taxaCrescimentoAporte.message}</p>}
           </div>
         </div>
@@ -167,7 +162,7 @@ export function SimuladorForm() {
                 type="number" 
                 step="0.1" 
                 disabled={watchAllFields.cenario !== 'personalizado'}
-                {...register('taxaRetornoAnual')} 
+                {...register('taxaRetornoAnual', { valueAsNumber: true })} 
               />
               {errors.taxaRetornoAnual && <p className="text-xs text-red-500">{errors.taxaRetornoAnual.message}</p>}
             </div>
@@ -179,7 +174,7 @@ export function SimuladorForm() {
                 type="number" 
                 step="0.1" 
                 disabled={watchAllFields.cenario !== 'personalizado'}
-                {...register('taxaInflacao')} 
+                {...register('taxaInflacao', { valueAsNumber: true })} 
               />
               {errors.taxaInflacao && <p className="text-xs text-red-500">{errors.taxaInflacao.message}</p>}
             </div>
