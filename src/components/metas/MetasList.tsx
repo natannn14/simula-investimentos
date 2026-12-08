@@ -4,6 +4,7 @@ import { useGoalsStore, useToastStore } from '@/stores';
 import { Card, Button } from '@/components/ui';
 import { calculateGoalContribution } from '@/domain/finance/goals';
 import { formatCurrency, formatPercent } from '@/utils/format';
+import { monthsUntil } from '@/domain/goals';
 import { Target, Pencil, Trash2 } from 'lucide-react';
 
 export function MetasList() {
@@ -38,10 +39,8 @@ export function MetasList() {
     <div className="space-y-6">
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
         {metas.map((meta) => {
-          // Calculate months from now to target date
-          const prazoDate = new Date(meta.prazo);
-          const diffTime = prazoDate.getTime() - new Date().getTime();
-          const diffMonths = Math.max(1, Math.ceil(diffTime / (1000 * 60 * 60 * 24 * 30)));
+          const mesesRestantes = monthsUntil(new Date(meta.prazo), new Date());
+          const vencida = mesesRestantes === 0;
           
           // Use saved assumptions with fallback to defaults
           const taxaRetornoAnual = meta.taxaRetornoAnual ?? 10;
@@ -50,7 +49,7 @@ export function MetasList() {
           const calcResult = calculateGoalContribution({
             targetValue: meta.valorAlvo,
             currentValue: meta.valorAtual,
-            deadlineMonths: diffMonths,
+            deadlineMonths: Math.max(1, mesesRestantes),
             currentMonthlyContribution: 0, // We are solving for this
             annualReturnRate: taxaRetornoAnual / 100,
             annualInflationRate: taxaInflacaoAnual / 100,
@@ -64,7 +63,7 @@ export function MetasList() {
                 <div>
                   <h3 className="text-lg font-bold text-primary dark:text-text-dark-primary">{meta.nome}</h3>
                   <p className="text-sm text-[var(--color-text-secondary)] dark:text-[var(--color-text-dark-secondary)]">
-                    Prazo: {diffMonths} meses ({(diffMonths/12).toFixed(1)} anos)
+                    {vencida ? 'Prazo vencido' : `Prazo: ${mesesRestantes} meses (${(mesesRestantes / 12).toFixed(1)} anos)`}
                   </p>
                 </div>
                 <div className="flex gap-1">
@@ -81,7 +80,7 @@ export function MetasList() {
                 <div>
                   <div className="flex justify-between text-sm mb-1">
                     <span className="text-[var(--color-text-secondary)] dark:text-[var(--color-text-dark-secondary)]">Progresso Atual</span>
-                    <span className="font-medium text-primary dark:text-text-dark-primary">{formatPercent(progressPercent)}</span>
+                    <span className="font-medium text-primary dark:text-text-dark-primary">{formatPercent(progressPercent / 100)}</span>
                   </div>
                   <div className="w-full bg-slate-200 dark:bg-slate-700 rounded-full h-2">
                     <div className="bg-primary h-2 rounded-full" style={{ width: `${Math.min(100, progressPercent)}%` }} />

@@ -5,6 +5,7 @@ import * as z from 'zod';
 import { useGoalsStore, useToastStore } from '@/stores';
 import { Modal, ModalContent, ModalHeader, ModalTitle, ModalDescription, Button, Input, Label } from '@/components/ui';
 import { db } from '@/services/database';
+import { addMonths, monthsUntil } from '@/domain/goals';
 
 const metaSchema = z.object({
   nome: z.string().min(1, 'Nome é obrigatório'),
@@ -35,16 +36,11 @@ export function MetaForm() {
 
   useEffect(() => {
     if (editingMeta) {
-      // Calculate months from now to target date
-      const prazoDate = new Date(editingMeta.prazo);
-      const diffTime = Math.abs(prazoDate.getTime() - new Date().getTime());
-      const diffMonths = Math.ceil(diffTime / (1000 * 60 * 60 * 24 * 30));
-      
       reset({
         nome: editingMeta.nome,
         valorAlvo: editingMeta.valorAlvo,
         valorAtual: editingMeta.valorAtual,
-        prazoMeses: diffMonths || 1,
+        prazoMeses: monthsUntil(new Date(editingMeta.prazo), new Date()),
         taxaRetornoAnual: editingMeta.taxaRetornoAnual ?? 10,
         taxaInflacaoAnual: editingMeta.taxaInflacaoAnual ?? 4.5,
       });
@@ -62,14 +58,16 @@ export function MetaForm() {
 
   const onSubmit = async (data: MetaFormValues) => {
     try {
-      const prazoDate = new Date();
-      prazoDate.setMonth(prazoDate.getMonth() + data.prazoMeses);
+      const agora = new Date();
+      // Prazo não alterado na edição: mantém a data original.
+      const mesmoPrazo = editingMeta && data.prazoMeses === monthsUntil(new Date(editingMeta.prazo), agora);
+      const prazo = mesmoPrazo ? editingMeta.prazo : addMonths(agora, data.prazoMeses).toISOString();
 
       const metaData = {
         nome: data.nome,
         valorAlvo: data.valorAlvo,
         valorAtual: data.valorAtual,
-        prazo: prazoDate.toISOString(),
+        prazo,
         status: 'ativa' as const,
         prioridade: 1,
         cor: '#3b82f6', // Default blue
