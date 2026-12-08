@@ -19,19 +19,19 @@ const ativoSchema = z.object({
   ]),
   classe: z.enum(["renda_variavel", "renda_fixa", "multimercado", "cambial", "cripto", "alternativo"]),
   moeda: z.enum(["BRL", "USD", "EUR"]),
-  quantidade: z.coerce.number().min(0, "Quantidade inválida"),
-  precoMedio: z.coerce.number().min(0, "Preço médio inválido"),
-  precoAtual: z.coerce.number().min(0, "Preço atual inválido"),
+  quantidade: z.coerce.number<number>().min(0, "Quantidade inválida"),
+  precoMedio: z.coerce.number<number>().min(0, "Preço médio inválido"),
+  precoAtual: z.coerce.number<number>().min(0, "Preço atual inválido"),
   dataCompra: z.string().min(1, "Data obrigatória"),
   corretora: z.string().min(1, "Corretora obrigatória"),
   ativo: z.boolean(),
-  dyAnual: z.coerce.number().optional(),
+  dyAnual: z.coerce.number<number>().optional(),
   
   // Renda Fixa fields (optional but conditionally required in UI)
   rentabilidadeTipo: z.enum(['prefixado', 'pos_fixado', 'indexado']).optional(),
   indexador: z.enum(['CDI', 'IPCA', 'SELIC', 'outro']).optional(),
-  taxaPercentual: z.coerce.number().optional(),
-  spread: z.coerce.number().optional(),
+  taxaPercentual: z.coerce.number<number>().optional(),
+  spread: z.coerce.number<number>().optional(),
 });
 
 type AtivoFormData = z.infer<typeof ativoSchema>;

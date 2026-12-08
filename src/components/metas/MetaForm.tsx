@@ -8,11 +8,11 @@ import { db } from '@/services/database';
 
 const metaSchema = z.object({
   nome: z.string().min(1, 'Nome é obrigatório'),
-  valorAlvo: z.coerce.number().min(0.01, 'Valor alvo deve ser maior que 0'),
-  valorAtual: z.coerce.number().min(0, 'Valor atual não pode ser negativo'),
-  prazoMeses: z.coerce.number().min(1, 'Mínimo de 1 mês'),
-  taxaRetornoAnual: z.coerce.number(),
-  taxaInflacaoAnual: z.coerce.number(),
+  valorAlvo: z.coerce.number<number>().min(0.01, 'Valor alvo deve ser maior que 0'),
+  valorAtual: z.coerce.number<number>().min(0, 'Valor atual não pode ser negativo'),
+  prazoMeses: z.coerce.number<number>().min(1, 'Mínimo de 1 mês'),
+  taxaRetornoAnual: z.coerce.number<number>(),
+  taxaInflacaoAnual: z.coerce.number<number>(),
 });
 
 type MetaFormValues = z.infer<typeof metaSchema>;

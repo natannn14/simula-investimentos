@@ -7,12 +7,12 @@ import { Input, Label, Select, SelectContent, SelectItem, SelectTrigger, SelectV
 
 const formSchema = z.object({
   metodo: z.enum(['deterministico', 'monte_carlo']),
-  valorInicial: z.coerce.number().min(0, 'Valor deve ser positivo'),
-  aporteMensal: z.coerce.number().min(0, 'Aporte deve ser positivo'),
-  taxaCrescimentoAporte: z.coerce.number().min(0, 'Taxa não pode ser negativa'),
-  horizonte: z.coerce.number().min(1, 'Mínimo de 1 mês').max(600, 'Máximo 50 anos (600 meses)'),
-  taxaRetornoAnual: z.coerce.number(),
-  taxaInflacao: z.coerce.number(),
+  valorInicial: z.coerce.number<number>().min(0, 'Valor deve ser positivo'),
+  aporteMensal: z.coerce.number<number>().min(0, 'Aporte deve ser positivo'),
+  taxaCrescimentoAporte: z.coerce.number<number>().min(0, 'Taxa não pode ser negativa'),
+  horizonte: z.coerce.number<number>().min(1, 'Mínimo de 1 mês').max(600, 'Máximo 50 anos (600 meses)'),
+  taxaRetornoAnual: z.coerce.number<number>(),
+  taxaInflacao: z.coerce.number<number>(),
   cenario: z.enum(['pessimista', 'medio', 'otimista', 'personalizado']),
 });
 
