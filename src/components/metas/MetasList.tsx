@@ -5,6 +5,7 @@ import { Card, Button } from '@/components/ui';
 import { calculateGoalContribution } from '@/domain/finance/goals';
 import { formatCurrency, formatPercent } from '@/utils/format';
 import { monthsUntil } from '@/domain/goals';
+import { AvisoSimulacao } from '@/components/AvisoSimulacao';
 import { Target, Pencil, Trash2 } from 'lucide-react';
 
 export function MetasList() {
@@ -37,6 +38,7 @@ export function MetasList() {
 
   return (
     <div className="space-y-6">
+      <AvisoSimulacao>O valor alvo é em dinheiro de hoje: o aporte necessário já desconta a inflação.</AvisoSimulacao>
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
         {metas.map((meta) => {
           const mesesRestantes = monthsUntil(new Date(meta.prazo), new Date());

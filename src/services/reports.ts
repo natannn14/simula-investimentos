@@ -92,6 +92,12 @@ export async function exportToExcel() {
     }
   }
 
+  const wsAviso = XLSX.utils.aoa_to_sheet([
+    ['Isto é uma simulação, não é recomendação de investimento.'],
+    ['Os valores são estimativas e não há garantia de rentabilidade.'],
+  ]);
+  XLSX.utils.book_append_sheet(wb, wsAviso, "Aviso");
+
   // Export
   XLSX.writeFile(wb, "simula_investimentos_relatorio.xlsx");
 }

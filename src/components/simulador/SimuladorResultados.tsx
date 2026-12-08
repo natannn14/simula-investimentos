@@ -7,6 +7,7 @@ import { formatCurrency } from '@/utils/format';
 import { Save, Loader2 } from 'lucide-react';
 import { db } from '@/services/database';
 import { useToastStore } from '@/stores';
+import { AvisoSimulacao } from '@/components/AvisoSimulacao';
 
 interface SimuladorResultadosProps {
   resultado: ProjectionResult | null;
@@ -62,8 +63,22 @@ export function SimuladorResultados({ resultado }: SimuladorResultadosProps) {
     const rendaPassivaNominal = p50Final * (taxaRendaPassiva / 100);
     const rendaPassivaReal = calculatePassiveIncome(p50Real, taxaRendaPassiva / 100);
 
+    const semAtivos = monteCarloResultados.portfolioStats.assetsStats.length === 0;
+    const foraDoCalculo = monteCarloResultados.portfolioStats.foreignCurrencyAssets;
+
     return (
       <div className="space-y-6">
+        {semAtivos && (
+          <p role="alert" className="rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-800 dark:bg-amber-900/20 dark:text-amber-200">
+            Como não há ativos em reais na sua carteira, o Monte Carlo não tem retorno nem risco para simular.
+            Cadastre ativos na Carteira para ver cenários.
+          </p>
+        )}
+        {foraDoCalculo > 0 && (
+          <p className="text-sm text-[var(--color-text-secondary)] dark:text-[var(--color-text-dark-secondary)]">
+            {foraDoCalculo} ativo(s) em outra moeda ficaram de fora: o app não converte câmbio.
+          </p>
+        )}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <Card className="p-4 bg-primary/5 dark:bg-primary-light/5 border-primary/20">
             <p className="text-sm font-medium text-text-secondary dark:text-text-dark-secondary">
@@ -147,10 +162,8 @@ export function SimuladorResultados({ resultado }: SimuladorResultadosProps) {
             </div>
           </div>
           
-          <div className="mt-4 p-3 rounded bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800">
-            <p className="text-xs text-amber-800 dark:text-amber-200 font-medium">
-              ⚠️ Aviso Legal: A renda passiva e os valores projetados não são garantidos. As projeções são estimativas baseadas em modelos matemáticos e dados históricos. Não representam garantia de rentabilidade futura.
-            </p>
+          <div className="mt-4">
+            <AvisoSimulacao>O Monte Carlo não considera impostos nem taxas.</AvisoSimulacao>
           </div>
         </div>
       </div>
@@ -173,7 +186,15 @@ export function SimuladorResultados({ resultado }: SimuladorResultadosProps) {
         nome: `Simulação ${new Date().toLocaleDateString()} ${new Date().toLocaleTimeString()}`,
         tipo: metodo,
         parametros,
-        resultados: summary, 
+        resultados: {
+          ...summary,
+          serie: resultado.months.map((m) => ({
+            mes: m.month,
+            aportesAcumulados: m.capitalContributed,
+            valorNominal: m.endingValue,
+            valorReal: m.endingValueReal,
+          })),
+        },
         dataCriacao: new Date().toISOString(),
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString(),
@@ -272,10 +293,8 @@ export function SimuladorResultados({ resultado }: SimuladorResultadosProps) {
           </div>
         </div>
         
-        <div className="mt-4 p-3 rounded bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800">
-          <p className="text-xs text-amber-800 dark:text-amber-200 font-medium">
-            ⚠️ Aviso Legal: A renda passiva e os valores projetados não são garantidos. As projeções são estimativas baseadas em modelos matemáticos e dados históricos. Não representam garantia de rentabilidade futura.
-          </p>
+        <div className="mt-4">
+          <AvisoSimulacao>O cálculo não considera impostos, taxas nem dividendos.</AvisoSimulacao>
         </div>
       </div>
 
