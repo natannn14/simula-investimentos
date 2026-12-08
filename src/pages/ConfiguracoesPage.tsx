@@ -61,7 +61,7 @@ export function ConfiguracoesPage() {
           Configurações
         </h1>
         <p className="mt-1 text-sm text-text-secondary dark:text-text-dark-secondary">
-          Personalize as integrações e parâmetros do sistema
+          Atualização automática de cotações
         </p>
       </div>
 
@@ -70,27 +70,27 @@ export function ConfiguracoesPage() {
           <div className="flex items-center gap-2 mb-4">
             <Key className="h-5 w-5 text-primary dark:text-text-dark-primary" />
             <h2 className="text-lg font-semibold text-primary dark:text-text-dark-primary">
-              Integração de Mercado
+              Cotações
             </h2>
           </div>
           
           <div className="space-y-4">
             <p className="text-sm text-text-secondary dark:text-text-dark-secondary">
-              Para sincronizar cotações automaticamente com o mercado financeiro, insira seu Token de API da <a href="https://brapi.dev" target="_blank" rel="noopener noreferrer" className="text-blue-500 hover:underline">Brapi.dev</a>.
+              Para atualizar os preços dos seus ativos, informe um token da <a href="https://brapi.dev" target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">brapi.dev</a>.
             </p>
             
             <div className="space-y-2">
-              <Label htmlFor="brapi_token">Brapi API Token</Label>
+              <Label htmlFor="brapi_token">Token da brapi.dev</Label>
               <Input
                 id="brapi_token"
                 type="password"
-                placeholder="Insira seu token (ex: xxxxxxxxxxxxxxxx)"
+                placeholder="Cole o token aqui"
                 value={brapiToken}
                 onChange={(e) => setBrapiToken(e.target.value)}
                 disabled={loading}
               />
               <p className="text-xs text-text-secondary">
-                O token é salvo apenas localmente no seu navegador e nunca é compartilhado com nossos servidores.
+                O token fica salvo neste navegador e é enviado à brapi.dev a cada consulta de preço.
               </p>
             </div>
 

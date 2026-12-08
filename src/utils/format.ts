@@ -33,3 +33,9 @@ export function todayISO(now = new Date()): string {
   const dia = String(now.getDate()).padStart(2, "0");
   return `${now.getFullYear()}-${mes}-${dia}`;
 }
+
+/** Meses expressos em anos, com uma casa: 18 -> "1,5 anos". */
+export function formatYears(months: number): string {
+  const anos = (months / 12).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  return `${anos} anos`;
+}

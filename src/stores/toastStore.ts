@@ -39,8 +39,8 @@ export const useToastStore = create<ToastState>((set) => ({
       toasts: state.toasts.filter((t) => t.id !== id)
     })),
     
-  showError: (action: string, reason: string) => {
-    const message = `${action} não pôde ser concluída: ${reason}. Tente novamente.`;
+  showError: (_action: string, reason: string) => {
+    const message = `${reason}. Tente novamente.`;
     set((state) => {
       const id = Math.random().toString(36).substring(2, 9);
       // Auto remove error after 6 seconds

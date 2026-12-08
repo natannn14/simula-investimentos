@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { useForm, useWatch, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
+import { formatYears } from '@/utils/format';
 import { useSimulatorStore, type Cenario, type MetodoSimulacao } from '@/stores';
 import { Input, Label, Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui';
 
@@ -79,8 +80,8 @@ export function SimuladorForm() {
 
         {watchAllFields.metodo === 'monte_carlo' && (
           <div className="p-3 bg-blue-50 dark:bg-blue-900/20 text-blue-800 dark:text-blue-300 text-sm rounded-md border border-blue-200 dark:border-blue-800">
-            <strong>Nota Estatística:</strong> Esta simulação gera 10.000 trajetórias usando a volatilidade e o retorno médio ponderado dos seus ativos atuais.
-            A simulação atual não considera a correlação (covariância) entre os ativos, o que pode subestimar ou superestimar o risco real da carteira combinada.
+            O Monte Carlo sorteia 10.000 futuros possíveis a partir do histórico de preços dos seus ativos em reais.
+            Cada ativo é sorteado sem olhar para os outros, então o risco real pode ser maior ou menor.
           </div>
         )}
       </div>
@@ -99,7 +100,7 @@ export function SimuladorForm() {
             <Label htmlFor="horizonte">Horizonte (meses)</Label>
             <Input id="horizonte" type="number" {...register('horizonte', { valueAsNumber: true })} />
             <p className="text-xs text-[var(--color-text-secondary)] dark:text-[var(--color-text-dark-secondary)]">
-              {Number.isFinite(watchAllFields.horizonte) ? `${(watchAllFields.horizonte / 12).toFixed(1)} anos` : ''}
+              {Number.isFinite(watchAllFields.horizonte) ? formatYears(watchAllFields.horizonte) : ''}
             </p>
             {errors.horizonte && <p className="text-xs text-red-500">{errors.horizonte.message}</p>}
           </div>
@@ -168,7 +169,7 @@ export function SimuladorForm() {
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="pessimista">Pessimista (Retorno: 6% | Inflação: 8%)</SelectItem>
-                    <SelectItem value="medio">Médio (Retorno: 10% | Inflação: 4.5%)</SelectItem>
+                    <SelectItem value="medio">Médio (Retorno: 10% | Inflação: 4,5%)</SelectItem>
                     <SelectItem value="otimista">Otimista (Retorno: 15% | Inflação: 3%)</SelectItem>
                     <SelectItem value="personalizado">Personalizado</SelectItem>
                   </SelectContent>

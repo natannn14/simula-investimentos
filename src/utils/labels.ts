@@ -27,3 +27,15 @@ export const RENTABILIDADE_LABELS: Record<NonNullable<Ativo['rentabilidadeTipo']
   pos_fixado: 'Pós-fixado',
   indexado: 'Indexado (Híbrido)',
 };
+
+export const METODO_LABELS: Record<string, string> = {
+  deterministico: 'Retorno fixo',
+  monte_carlo: 'Monte Carlo',
+};
+
+export const STATUS_META_LABELS: Record<string, string> = {
+  ativa: 'Ativa',
+  concluida: 'Concluída',
+  cancelada: 'Cancelada',
+  pausada: 'Pausada',
+};

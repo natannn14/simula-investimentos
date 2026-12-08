@@ -37,23 +37,24 @@ export class ErrorBoundary extends Component<Props, State> {
             </div>
             
             <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-100 mb-2">
-              Ops! Algo deu errado
+              Não foi possível mostrar esta tela
             </h1>
             
             <p className="text-slate-600 dark:text-slate-400 mb-6">
-              A aplicação encontrou um erro inesperado ao tentar exibir esta tela.
+              Recarregue a página. O que você cadastrou continua salvo neste navegador.
             </p>
 
-            <div className="bg-slate-100 dark:bg-slate-900 p-4 rounded text-left text-xs text-slate-700 dark:text-slate-300 overflow-auto mb-6 max-h-32 font-mono">
-              {this.state.error?.message || "Erro desconhecido"}
-            </div>
-            
+            <details className="mb-6 text-left text-xs text-slate-700 dark:text-slate-300">
+              <summary className="cursor-pointer">Detalhe técnico</summary>
+              <p className="mt-2 max-h-32 overflow-auto font-mono">{this.state.error?.message || "Erro desconhecido"}</p>
+            </details>
+
             <Button 
               onClick={() => window.location.reload()} 
               className="w-full gap-2 bg-primary hover:bg-primary/90 text-white"
             >
               <RefreshCcw size={16} />
-              Recarregar Aplicação
+              Recarregar a página
             </Button>
           </Card>
         </div>

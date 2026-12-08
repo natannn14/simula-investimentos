@@ -38,10 +38,10 @@ export function SimuladorGrafico({ resultado }: SimuladorGraficoProps) {
     return p.p50.map((val: number, i: number) => ({
       mes: `Mês ${i}`,
       'Mediana (P50)': val,
-      'Pior Cenário (P5)': p.p5[i],
-      'Melhor Cenário (P95)': p.p95[i],
+      'Cenário desfavorável (P5)': p.p5[i],
+      'Cenário favorável (P95)': p.p95[i],
       // Banda para o AreaChart
-      'Banda (P5-P95)': [p.p5[i], p.p95[i]]
+      '90% das simulações': [p.p5[i], p.p95[i]]
     }));
   }, [monteCarloResultados, metodo]);
 
@@ -49,7 +49,7 @@ export function SimuladorGrafico({ resultado }: SimuladorGraficoProps) {
     return (
       <div className="flex h-[300px] items-center justify-center rounded-lg border border-dashed border-[var(--color-border-light)] dark:border-[var(--color-border-dark)]">
         <p className="text-sm text-primary dark:text-text-dark-primary animate-pulse">
-          Calculando 10.000 trajetórias estatísticas...
+          Calculando 10.000 futuros possíveis...
         </p>
       </div>
     );
@@ -92,7 +92,7 @@ export function SimuladorGrafico({ resultado }: SimuladorGraficoProps) {
             
             <Area
               type="monotone"
-              dataKey="Banda (P5-P95)"
+              dataKey="90% das simulações"
               stroke="none"
               fill="var(--color-chart-primary)"
               fillOpacity={0.15}

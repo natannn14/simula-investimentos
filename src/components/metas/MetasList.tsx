@@ -3,7 +3,7 @@ import { db } from '@/services/database';
 import { useGoalsStore, useToastStore } from '@/stores';
 import { Card, Button } from '@/components/ui';
 import { calculateGoalContribution } from '@/domain/finance/goals';
-import { formatCurrency, formatPercent } from '@/utils/format';
+import { formatCurrency, formatPercent, formatYears } from '@/utils/format';
 import { monthsUntil } from '@/domain/goals';
 import { AvisoSimulacao } from '@/components/AvisoSimulacao';
 import { Target, Pencil, Trash2 } from 'lucide-react';
@@ -65,7 +65,7 @@ export function MetasList() {
                 <div>
                   <h3 className="text-lg font-bold text-primary dark:text-text-dark-primary">{meta.nome}</h3>
                   <p className="text-sm text-[var(--color-text-secondary)] dark:text-[var(--color-text-dark-secondary)]">
-                    {vencida ? 'Prazo vencido' : `Prazo: ${mesesRestantes} meses (${(mesesRestantes / 12).toFixed(1)} anos)`}
+                    {vencida ? 'Prazo vencido' : `Prazo: ${mesesRestantes} meses (${formatYears(mesesRestantes)})`}
                   </p>
                 </div>
                 <div className="flex gap-1">

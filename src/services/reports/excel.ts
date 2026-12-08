@@ -1,6 +1,7 @@
 import * as XLSX from 'xlsx';
 import { db } from '@/services/database';
 import { formatDate, formatDateTime } from '@/utils/format';
+import { CLASSE_ATIVO_LABELS, METODO_LABELS, STATUS_META_LABELS, TIPO_ATIVO_LABELS } from '@/utils/labels';
 
 export async function exportToExcel() {
   const wb = XLSX.utils.book_new();
@@ -10,8 +11,8 @@ export async function exportToExcel() {
   const carteiraData = ativos.map(a => ({
     Ticker: a.ticker,
     Nome: a.nome,
-    'Tipo': a.tipo,
-    'Classe': a.classe,
+    'Tipo': TIPO_ATIVO_LABELS[a.tipo],
+    'Classe': CLASSE_ATIVO_LABELS[a.classe],
     'Status': a.ativo ? 'Ativo' : 'Inativo',
     'Moeda': a.moeda,
     'Quantidade': a.quantidade,
@@ -19,7 +20,7 @@ export async function exportToExcel() {
     'Preço Atual': a.precoAtual,
     'Total Investido': a.quantidade * a.precoMedio,
     'Valor Atual': a.quantidade * a.precoAtual,
-    'Rentabilidade (%)': ((a.precoAtual / a.precoMedio) - 1) * 100,
+    'Rentabilidade (%)': a.precoMedio > 0 ? ((a.precoAtual / a.precoMedio) - 1) * 100 : undefined,
     'Data Compra': formatDate(a.dataCompra),
     'Corretora': a.corretora
   }));
@@ -30,7 +31,7 @@ export async function exportToExcel() {
   const simulacoes = await db.simulacoes.toArray();
   const simulacoesData = simulacoes.map(s => ({
     Nome: s.nome,
-    'Método': s.tipo,
+    'Método': METODO_LABELS[s.tipo] ?? s.tipo,
     'Horizonte (meses)': s.parametros.horizonte,
     'Retorno A.A (%)': s.parametros.taxaRetornoAnual,
     'Inflação A.A (%)': s.parametros.taxaInflacao,
@@ -51,7 +52,7 @@ export async function exportToExcel() {
     'Valor Atual': m.valorAtual,
     'Progresso (%)': (m.valorAtual / m.valorAlvo) * 100,
     Prazo: formatDate(m.prazo),
-    Status: m.status,
+    Status: STATUS_META_LABELS[m.status] ?? m.status,
     'Retorno Esperado A.A (%)': m.taxaRetornoAnual,
     'Inflação A.A (%)': m.taxaInflacaoAnual
   }));

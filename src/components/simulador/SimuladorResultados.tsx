@@ -43,7 +43,7 @@ export function SimuladorResultados({ resultado }: SimuladorResultadosProps) {
             />
           </div>
           <p className="text-sm text-text-secondary dark:text-text-dark-secondary">
-            Processando 10.000 trajetórias ({simulationProgress}%)
+            Calculando 10.000 futuros possíveis ({simulationProgress}%)
           </p>
         </Card>
       );
@@ -84,7 +84,7 @@ export function SimuladorResultados({ resultado }: SimuladorResultadosProps) {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <Card className="p-4 bg-primary/5 dark:bg-primary-light/5 border-primary/20">
             <p className="text-sm font-medium text-text-secondary dark:text-text-dark-secondary">
-              Patrimônio Mediano (P50)
+              Resultado do meio (mediana)
             </p>
             <p className="mt-2 text-2xl font-bold text-primary dark:text-text-dark-primary">
               {formatCurrency(p50Final)}
@@ -93,7 +93,7 @@ export function SimuladorResultados({ resultado }: SimuladorResultadosProps) {
 
           <Card className="p-4">
             <p className="text-sm font-medium text-text-secondary dark:text-text-dark-secondary">
-              Pior Cenário (P5)
+              Cenário desfavorável: só 5 em cada 100 ficaram abaixo
             </p>
             <p className="mt-2 text-xl font-bold text-red-600 dark:text-red-400">
               {formatCurrency(p5Final)}
@@ -102,7 +102,7 @@ export function SimuladorResultados({ resultado }: SimuladorResultadosProps) {
 
           <Card className="p-4">
             <p className="text-sm font-medium text-text-secondary dark:text-text-dark-secondary">
-              Melhor Cenário (P95)
+              Cenário favorável: só 5 em cada 100 ficaram acima
             </p>
             <p className="mt-2 text-xl font-bold text-green-600 dark:text-green-400">
               {formatCurrency(p95Final)}

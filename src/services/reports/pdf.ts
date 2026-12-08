@@ -2,6 +2,8 @@ import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import { db } from '@/services/database';
 import { totalsByCurrency } from '@/domain/portfolio';
+import { CLASSE_ATIVO_LABELS } from '@/utils/labels';
+import type { ClasseAtivo } from '@/types';
 import { formatCurrency, formatDateTime, formatPercent } from '@/utils/format';
 
 export async function exportPortfolioToPDF() {
@@ -24,12 +26,12 @@ export async function exportPortfolioToPDF() {
 
   const tableData = ativos.map(a => [
     a.ticker,
-    a.classe.toUpperCase(),
+    CLASSE_ATIVO_LABELS[a.classe],
     a.quantidade.toLocaleString(),
     formatCurrency(a.precoMedio, a.moeda),
     formatCurrency(a.precoAtual, a.moeda),
     formatCurrency(a.quantidade * a.precoAtual, a.moeda),
-    formatPercent((a.precoAtual / a.precoMedio) - 1)
+    a.precoMedio > 0 ? formatPercent((a.precoAtual / a.precoMedio) - 1) : '-'
   ]);
 
   autoTable(doc, {
@@ -55,7 +57,7 @@ export async function exportPortfolioToPDF() {
     return Object.entries(porClasse)
       .sort(([, a], [, b]) => b - a)
       .map(([classe, valor]) => [
-        classe.toUpperCase(),
+        CLASSE_ATIVO_LABELS[classe as ClasseAtivo],
         formatCurrency(valor, moeda),
         formatPercent(atual > 0 ? (valor / atual) : 0)
       ]);
@@ -145,11 +147,11 @@ export async function exportSimulationToPDF(simulacaoId: number) {
       
       const p = sim.resultados.percentis;
       const percData = [
-        ['Pior Cenário (P5)', formatCurrency(p.p5)],
+        ['Cenário desfavorável (P5)', formatCurrency(p.p5)],
         ['Cenário Ruim (P25)', formatCurrency(p.p25)],
         ['Mediana (P50)', formatCurrency(p.p50)],
         ['Cenário Bom (P75)', formatCurrency(p.p75)],
-        ['Melhor Cenário (P95)', formatCurrency(p.p95)],
+        ['Cenário favorável (P95)', formatCurrency(p.p95)],
       ];
 
       autoTable(doc, {

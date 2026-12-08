@@ -62,7 +62,7 @@ export function RelatoriosPage() {
           Relatórios
         </h1>
         <p className="mt-1 text-sm text-text-secondary dark:text-text-dark-secondary">
-          Hub central de exportação de dados e simulações.
+          Baixe sua carteira e suas simulações em PDF ou Excel.
         </p>
       </div>
 

@@ -98,7 +98,7 @@ export function AtivoDetalhesModal() {
             <ModalTitle>Detalhes do Ativo</ModalTitle>
             {hasMockData && (
               <span className="bg-amber-100 text-amber-800 text-xs px-2 py-1 rounded border border-amber-300 dark:bg-amber-900/30 dark:text-amber-300 dark:border-amber-800">
-                MOCK / DADOS FICTÍCIOS
+                Histórico fictício
               </span>
             )}
           </div>
