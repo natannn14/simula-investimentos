@@ -33,7 +33,7 @@ export async function exportToExcel() {
     Nome: s.nome,
     'Método': METODO_LABELS[s.tipo] ?? s.tipo,
     'Horizonte (meses)': s.parametros.horizonte,
-    'Retorno A.A (%)': s.parametros.taxaRetornoAnual,
+    'Retorno A.A (%)': s.tipo === 'monte_carlo' ? undefined : s.parametros.taxaRetornoAnual,
     'Inflação A.A (%)': s.parametros.taxaInflacao,
     'Aporte Mensal': s.parametros.aporteMensal,
     'Patrimônio Final Nominal': s.resultados?.finalValueNominal || 0,

@@ -95,7 +95,7 @@ export async function exportSimulationToPDF(simulacaoId: number) {
   doc.setFontSize(11);
   doc.setTextColor(100);
   doc.text(`Data: ${formatDateTime(sim.dataCriacao)}`, 14, 30);
-  doc.text(`Método: ${sim.tipo === 'deterministico' ? 'Determinístico' : 'Monte Carlo'}`, 14, 36);
+  doc.text(`Método: ${sim.tipo === 'deterministico' ? 'Retorno fixo' : 'Monte Carlo'}`, 14, 36);
 
   // Params
   doc.setFontSize(14);
@@ -106,7 +106,7 @@ export async function exportSimulationToPDF(simulacaoId: number) {
     ['Horizonte', `${sim.parametros.horizonte} meses`],
     ['Aporte Mensal', formatCurrency(sim.parametros.aporteMensal)],
     ['Crescimento Aporte', formatPercent(sim.parametros.taxaCrescimentoAporte / 100)],
-    ['Retorno Anual', formatPercent(sim.parametros.taxaRetornoAnual / 100)],
+    ['Retorno Anual', sim.tipo === 'monte_carlo' ? 'Sorteado do histórico dos ativos' : formatPercent(sim.parametros.taxaRetornoAnual / 100)],
     ['Inflação Anual', formatPercent(sim.parametros.taxaInflacao / 100)]
   ];
 

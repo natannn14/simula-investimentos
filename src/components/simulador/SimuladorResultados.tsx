@@ -1,200 +1,39 @@
 import { useState } from 'react';
-import { useSimulatorStore } from '@/stores';
-import { Card, Label, Button } from '@/components/ui';
+import { useSimulatorStore, useToastStore } from '@/stores';
+import { Button } from '@/components/ui';
 import type { ProjectionResult } from '@/domain/finance/types';
-import { calculatePassiveIncome } from '@/domain/finance/projection';
-import { formatCurrency } from '@/utils/format';
-import { Save, Loader2 } from 'lucide-react';
 import { db } from '@/services/database';
-import { useToastStore } from '@/stores';
+import type { SimulacaoResultados } from '@/types';
 import { AvisoSimulacao } from '@/components/AvisoSimulacao';
-import { CampoTaxaPassiva } from './CampoTaxaPassiva';
+import { reais } from '@/utils/projecao';
+import { EvolucaoPorAno } from './EvolucaoPorAno';
 import { PremissasMonteCarlo } from './PremissasMonteCarlo';
+import { RendaPassiva } from './RendaPassiva';
+import { resumoMonteCarlo } from './resumoMonteCarlo';
 
 interface SimuladorResultadosProps {
   resultado: ProjectionResult | null;
 }
 
 export function SimuladorResultados({ resultado }: SimuladorResultadosProps) {
-  const { 
-    taxaRendaPassiva,
-    parametros,
-    metodo,
-    isSimulating,
-    simulationProgress,
-    monteCarloResultados
-  } = useSimulatorStore();
-  
+  const { parametros, metodo, isSimulating, simulationProgress, monteCarloResultados } = useSimulatorStore();
   const { addToast, showError } = useToastStore();
   const [salvando, setSalvando] = useState(false);
 
-  if (metodo === 'monte_carlo') {
-    if (isSimulating) {
-      return (
-        <Card className="p-12 flex flex-col items-center justify-center text-center space-y-4">
-          <Loader2 className="w-12 h-12 animate-spin text-primary dark:text-text-dark-primary" />
-          <h3 className="text-xl font-semibold text-primary dark:text-text-dark-primary">
-            Rodando Simulação de Monte Carlo...
-          </h3>
-          <div className="w-full max-w-md bg-slate-200 dark:bg-slate-700 rounded-full h-4 overflow-hidden">
-            <div 
-              className="bg-primary dark:bg-secondary h-full"
-              style={{ width: `${simulationProgress}%` }}
-            />
-          </div>
-          <p className="text-sm text-text-secondary dark:text-text-dark-secondary">
-            Calculando 10.000 futuros possíveis ({simulationProgress}%)
-          </p>
-        </Card>
-      );
-    }
-
-    if (!monteCarloResultados) return null;
-
-    const percentiles = monteCarloResultados.percentiles;
-    const lastIdx = percentiles.p50.length - 1;
-    const p50Final = percentiles.p50[lastIdx];
-    const p5Final = percentiles.p5[lastIdx];
-    const p95Final = percentiles.p95[lastIdx];
-    
-    // Inflation adjust for P50
-    const inflFactor = Math.pow(1 + parametros.taxaInflacao / 100, lastIdx / 12);
-    const p50Real = p50Final / inflFactor;
-
-    const rendaPassivaNominal = p50Final * (taxaRendaPassiva / 100);
-    const rendaPassivaReal = calculatePassiveIncome(p50Real, taxaRendaPassiva / 100);
-
-    const semAtivos = monteCarloResultados.portfolioStats.assetsStats.length === 0;
-    const foraDoCalculo = monteCarloResultados.portfolioStats.foreignCurrencyAssets;
-
-    return (
-      <div className="space-y-6">
-        {semAtivos && (
-          <p role="alert" className="rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-800 dark:bg-amber-900/20 dark:text-amber-200">
-            Como não há ativos em reais na sua carteira, o Monte Carlo não tem retorno nem risco para simular.
-            Cadastre ativos na Carteira para ver cenários.
-          </p>
-        )}
-        <PremissasMonteCarlo ativos={monteCarloResultados.portfolioStats.assetsStats} />
-        {foraDoCalculo > 0 && (
-          <p className="text-sm text-[var(--color-text-secondary)] dark:text-[var(--color-text-dark-secondary)]">
-            {foraDoCalculo} ativo(s) em outra moeda ficaram de fora: o app não converte câmbio.
-          </p>
-        )}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <Card className="p-4 bg-primary/5 dark:bg-primary-light/5 border-primary/20">
-            <p className="text-sm font-medium text-text-secondary dark:text-text-dark-secondary">
-              Resultado do meio (mediana)
-            </p>
-            <p className="mt-2 text-2xl font-bold text-primary dark:text-text-dark-primary">
-              {formatCurrency(p50Final)}
-            </p>
-          </Card>
-
-          <Card className="p-4">
-            <p className="text-sm font-medium text-text-secondary dark:text-text-dark-secondary">
-              Cenário desfavorável: só 5 em cada 100 ficaram abaixo
-            </p>
-            <p className="mt-2 text-xl font-bold text-red-600 dark:text-red-400">
-              {formatCurrency(p5Final)}
-            </p>
-          </Card>
-
-          <Card className="p-4">
-            <p className="text-sm font-medium text-text-secondary dark:text-text-dark-secondary">
-              Cenário favorável: só 5 em cada 100 ficaram acima
-            </p>
-            <p className="mt-2 text-xl font-bold text-green-600 dark:text-green-400">
-              {formatCurrency(p95Final)}
-            </p>
-          </Card>
-
-          <Card className="p-4 bg-secondary/5 dark:bg-secondary-light/5 border-secondary/20">
-            <p className="text-sm font-medium text-text-secondary dark:text-text-dark-secondary">
-              Mediana em dinheiro de hoje (inflação de {parametros.taxaInflacao.toLocaleString('pt-BR')}% ao ano)
-            </p>
-            <p className="mt-2 text-2xl font-bold text-secondary dark:text-text-dark-primary">
-              {formatCurrency(p50Real)}
-            </p>
-          </Card>
-        </div>
-
-        <div className="rounded-xl border border-[var(--color-border-light)] dark:border-[var(--color-border-dark)] bg-card-light dark:bg-card-dark p-6">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-4 gap-4">
-            <div>
-              <h3 className="text-lg font-semibold text-primary dark:text-text-dark-primary">
-                Estimativa de Renda Passiva (Mediana)
-              </h3>
-              <p className="text-sm text-[var(--color-text-secondary)] dark:text-[var(--color-text-dark-secondary)]">
-                Calculada sobre o Patrimônio Final Mediano (P50)
-              </p>
-            </div>
-            <div className="flex items-center gap-2">
-              <Label htmlFor="taxaRendaPassiva" className="whitespace-nowrap">Taxa Mensal:</Label>
-              <div className="relative w-24">
-                <CampoTaxaPassiva className="text-right pr-8" />
-                <span className="absolute right-3 top-1/2 -translate-y-1/2 text-sm text-[var(--color-text-secondary)]">%</span>
-              </div>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="p-4 rounded-lg bg-slate-50 dark:bg-slate-800/50">
-              <p className="text-sm text-[var(--color-text-secondary)] dark:text-[var(--color-text-dark-secondary)]">
-                Renda Mensal Nominal (Mediana)
-              </p>
-              <p className="text-xl font-bold text-primary dark:text-text-dark-primary mt-1">
-                {formatCurrency(rendaPassivaNominal)}
-              </p>
-            </div>
-            <div className="p-4 rounded-lg bg-slate-50 dark:bg-slate-800/50">
-              <p className="text-sm text-[var(--color-text-secondary)] dark:text-[var(--color-text-dark-secondary)]">
-                Renda Mensal Real (Mediana)
-              </p>
-              <p className="text-xl font-bold text-secondary dark:text-text-dark-primary mt-1">
-                {formatCurrency(rendaPassivaReal)}
-              </p>
-            </div>
-          </div>
-          
-          <div className="mt-4">
-            <AvisoSimulacao>O Monte Carlo não considera impostos nem taxas.</AvisoSimulacao>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  // Deterministic View Below
-  if (!resultado) {
-    return null;
-  }
-
-  const summary = resultado.summary;
-  const rendaPassivaNominal = summary.finalValueNominal * (taxaRendaPassiva / 100);
-  const rendaPassivaReal = calculatePassiveIncome(summary.finalValueReal, taxaRendaPassiva / 100);
-
-  const handleSave = async () => {
+  const salvar = async (resultados: SimulacaoResultados) => {
     try {
       setSalvando(true);
+      const agora = new Date();
       await db.simulacoes.add({
-        nome: `Simulação ${new Date().toLocaleDateString()} ${new Date().toLocaleTimeString()}`,
+        nome: `Simulação ${agora.toLocaleDateString('pt-BR')} ${agora.toLocaleTimeString('pt-BR')}`,
         tipo: metodo,
         parametros,
-        resultados: {
-          ...summary,
-          serie: resultado.months.map((m) => ({
-            mes: m.month,
-            aportesAcumulados: m.capitalContributed,
-            valorNominal: m.endingValue,
-            valorReal: m.endingValueReal,
-          })),
-        },
-        dataCriacao: new Date().toISOString(),
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString(),
+        resultados,
+        dataCriacao: agora.toISOString(),
+        createdAt: agora.toISOString(),
+        updatedAt: agora.toISOString(),
       });
-      addToast('Simulação salva com sucesso!', 'success');
+      addToast('Simulação salva.', 'success');
     } catch (error) {
       console.error(error);
       showError('Simulador', 'Erro ao salvar simulação');
@@ -203,95 +42,93 @@ export function SimuladorResultados({ resultado }: SimuladorResultadosProps) {
     }
   };
 
+  const botaoSalvar = (resultados: () => SimulacaoResultados) => (
+    <Button onClick={() => void salvar(resultados())} disabled={salvando}>
+      {salvando ? 'Salvando...' : 'Salvar Simulação'}
+    </Button>
+  );
+
+  if (metodo === 'monte_carlo') {
+    if (isSimulating) {
+      return (
+        <div className="space-y-2">
+          <div
+            role="progressbar"
+            aria-label="Cálculo de Monte Carlo"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={simulationProgress}
+            className="h-3 max-w-md overflow-hidden rounded-[3px] bg-nevoa"
+          >
+            <div className="h-full bg-cobalto" style={{ width: `${simulationProgress}%` }} />
+          </div>
+          <p className="text-sm text-ardosia">{simulationProgress}% calculado</p>
+        </div>
+      );
+    }
+
+    if (!monteCarloResultados) return null;
+
+    const resumo = resumoMonteCarlo(parametros, monteCarloResultados.percentiles);
+    const semAtivos = monteCarloResultados.portfolioStats.assetsStats.length === 0;
+    const foraDoCalculo = monteCarloResultados.portfolioStats.foreignCurrencyAssets;
+
+    return (
+      <div className="space-y-6">
+        {semAtivos && (
+          <p role="alert" className="rounded-[10px] border-2 border-[var(--gema-borda)] bg-superficie p-3">
+            Como não há ativos em reais na sua carteira, o Monte Carlo não tem retorno nem risco para simular.
+            Cadastre ativos na Carteira para ver cenários.
+          </p>
+        )}
+        <PremissasMonteCarlo ativos={monteCarloResultados.portfolioStats.assetsStats} />
+        {foraDoCalculo > 0 && (
+          <p className="text-sm text-ardosia">
+            {foraDoCalculo} ativo(s) em outra moeda ficaram de fora: o app não converte câmbio.
+          </p>
+        )}
+        {!semAtivos && (
+          <>
+            <dl className="grid gap-4 sm:grid-cols-2">
+              <div>
+                <dt className="text-sm text-ardosia">Cenário desfavorável: só 5 em cada 100 ficaram abaixo</dt>
+                <dd className="font-titulo text-2xl font-bold">{reais(resumo.percentis.p5)}</dd>
+              </div>
+              <div>
+                <dt className="text-sm text-ardosia">Cenário favorável: só 5 em cada 100 ficaram acima</dt>
+                <dd className="font-titulo text-2xl font-bold">{reais(resumo.percentis.p95)}</dd>
+              </div>
+            </dl>
+            <RendaPassiva nominal={resumo.finalValueNominal} real={resumo.finalValueReal} base="sobre o resultado do meio" />
+          </>
+        )}
+        <AvisoSimulacao>O Monte Carlo não considera impostos nem taxas.</AvisoSimulacao>
+        {!semAtivos &&
+          botaoSalvar(() => {
+            const { meses: _meses, serie, ...numeros } = resumo;
+            return { ...numeros, serie: serie() };
+          })}
+      </div>
+    );
+  }
+
+  if (!resultado) return null;
+  const { summary, months } = resultado;
+
   return (
-    <div className="space-y-6">
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <Card className="p-4 bg-primary/5 dark:bg-primary-light/5 border-primary/20">
-          <p className="text-sm font-medium text-text-secondary dark:text-text-dark-secondary">
-            Patrimônio Final (Nominal)
-          </p>
-          <p className="mt-2 text-2xl font-bold text-primary dark:text-text-dark-primary">
-            {formatCurrency(summary.finalValueNominal)}
-          </p>
-        </Card>
-
-        <Card className="p-4 bg-secondary/5 dark:bg-secondary-light/5 border-secondary/20">
-          <p className="text-sm font-medium text-text-secondary dark:text-text-dark-secondary">
-            Patrimônio Final (Real)
-          </p>
-          <p className="mt-2 text-2xl font-bold text-secondary dark:text-text-dark-primary">
-            {formatCurrency(summary.finalValueReal)}
-          </p>
-        </Card>
-
-        <Card className="p-4">
-          <p className="text-sm font-medium text-text-secondary dark:text-text-dark-secondary">
-            Total Aportado
-          </p>
-          <p className="mt-2 text-xl font-bold text-text-primary dark:text-text-dark-primary">
-            {formatCurrency(summary.totalContributed)}
-          </p>
-        </Card>
-
-        <Card className="p-4">
-          <p className="text-sm font-medium text-text-secondary dark:text-text-dark-secondary">
-            Rendimento Total
-          </p>
-          <p className="mt-2 text-xl font-bold text-green-600 dark:text-green-400">
-            {formatCurrency(summary.totalEarnings)}
-          </p>
-        </Card>
-      </div>
-
-      <div className="rounded-xl border border-[var(--color-border-light)] dark:border-[var(--color-border-dark)] bg-card-light dark:bg-card-dark p-6">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-4 gap-4">
-          <div>
-            <h3 className="text-lg font-semibold text-primary dark:text-text-dark-primary">
-              Estimativa de Renda Passiva
-            </h3>
-            <p className="text-sm text-[var(--color-text-secondary)] dark:text-[var(--color-text-dark-secondary)]">
-              Calculada sobre o Patrimônio Final
-            </p>
-          </div>
-          <div className="flex items-center gap-2">
-            <Label htmlFor="taxaRendaPassiva" className="whitespace-nowrap">Taxa Mensal:</Label>
-            <div className="relative w-24">
-              <CampoTaxaPassiva className="text-right pr-8" />
-              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-sm text-[var(--color-text-secondary)]">%</span>
-            </div>
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div className="p-4 rounded-lg bg-slate-50 dark:bg-slate-800/50">
-            <p className="text-sm text-[var(--color-text-secondary)] dark:text-[var(--color-text-dark-secondary)]">
-              Renda Mensal Nominal
-            </p>
-            <p className="text-xl font-bold text-primary dark:text-text-dark-primary mt-1">
-              {formatCurrency(rendaPassivaNominal)}
-            </p>
-          </div>
-          <div className="p-4 rounded-lg bg-slate-50 dark:bg-slate-800/50">
-            <p className="text-sm text-[var(--color-text-secondary)] dark:text-[var(--color-text-dark-secondary)]">
-              Renda Mensal Real (Poder de Compra)
-            </p>
-            <p className="text-xl font-bold text-secondary dark:text-text-dark-primary mt-1">
-              {formatCurrency(rendaPassivaReal)}
-            </p>
-          </div>
-        </div>
-        
-        <div className="mt-4">
-          <AvisoSimulacao>O cálculo não considera impostos, taxas nem dividendos.</AvisoSimulacao>
-        </div>
-      </div>
-
-      <div className="flex justify-end">
-        <Button onClick={handleSave} disabled={salvando} className="gap-2">
-          <Save size={16} />
-          {salvando ? 'Salvando...' : 'Salvar Simulação'}
-        </Button>
-      </div>
+    <div className="space-y-8">
+      <EvolucaoPorAno months={months} />
+      <RendaPassiva nominal={summary.finalValueNominal} real={summary.finalValueReal} base="sobre o total" />
+      <AvisoSimulacao>O cálculo não considera impostos, taxas nem dividendos.</AvisoSimulacao>
+      {botaoSalvar(() => ({
+        ...summary,
+        serie: months.map((m) => ({
+          mes: m.month,
+          aportesAcumulados: m.capitalContributed,
+          valorNominal: m.endingValue,
+          valorReal: m.endingValueReal,
+        })),
+      }))}
     </div>
   );
 }

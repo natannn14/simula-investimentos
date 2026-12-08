@@ -11,7 +11,7 @@ export function PremissasMonteCarlo({ ativos }: { ativos: AssetStatistics[] }) {
   if (!semHistorico && !curto && !ficticio) return null;
 
   return (
-    <div role="note" className="space-y-1 rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-800 dark:bg-amber-900/20 dark:text-amber-200">
+    <div role="note" className="space-y-1 rounded-[10px] border-2 border-[var(--gema-borda)] bg-superficie p-3 text-sm">
       {semHistorico && (
         <p>
           Sem histórico de preços para {semHistorico}. O cálculo supôs 1% ao mês (0,8% em renda fixa) e uma oscilação

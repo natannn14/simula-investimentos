@@ -1,11 +1,12 @@
 import { useState, useMemo, useEffect, useRef } from 'react';
-import { TrendingUp, Scale } from 'lucide-react';
 import { useSimulatorStore } from '@/stores';
-import { calculateProjection } from '@/domain/finance/projection';
+import { projetar } from '@/utils/projecao';
 import { calculatePortfolioStatistics } from '@/domain/finance/statistics';
 import { db } from '@/services/database';
 import { SimuladorForm, SimuladorGrafico, SimuladorResultados, SimuladorComparacao } from '@/components/simulador';
-import { Card } from '@/components/ui';
+import { RespostaSimulacao } from '@/components/simulador/RespostaSimulacao';
+import { TituloPagina } from '@/components/TituloPagina';
+import { Button } from '@/components/ui';
 
 export function SimuladorPage() {
   const { parametros, metodo, setSimulating, setMonteCarloResultados } = useSimulatorStore();
@@ -13,24 +14,10 @@ export function SimuladorPage() {
   const workerRef = useRef<Worker | null>(null);
   const [erroCalculo, setErroCalculo] = useState(false);
 
-  // Compute deterministic projection on the fly
-  const projectionResult = useMemo(() => {
-    if (metodo !== 'deterministico') return null;
-    return calculateProjection({
-      initialValue: parametros.valorInicial,
-      annualReturnRate: parametros.taxaRetornoAnual / 100,
-      annualDividendYield: 0, 
-      annualInflationRate: parametros.taxaInflacao / 100,
-      monthlyContribution: parametros.aporteMensal,
-      contributionGrowthRate: parametros.taxaCrescimentoAporte / 100,
-      horizonMonths: parametros.horizonte,
-      reinvestDividends: parametros.reinvestirDividendos,
-      monthlyFeeRate: 0,
-      averageHoldingDays: 730,
-      isTaxExempt: true, 
-      assetType: 'outro',
-    });
-  }, [parametros, metodo]);
+  const projectionResult = useMemo(
+    () => (metodo === 'deterministico' ? projetar(parametros) : null),
+    [parametros, metodo],
+  );
 
   // Handle Monte Carlo
   useEffect(() => {
@@ -115,64 +102,34 @@ export function SimuladorPage() {
     };
   }, [parametros, metodo, setSimulating, setMonteCarloResultados]);
 
+  const aba = (valor: typeof activeTab, rotulo: string) => (
+    <Button variant={activeTab === valor ? 'default' : 'outline'} aria-pressed={activeTab === valor} onClick={() => setActiveTab(valor)}>
+      {rotulo}
+    </Button>
+  );
+
   return (
-    <div className="animate-fade-in space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
-        <div>
-          <h1 className="text-2xl font-bold text-primary dark:text-text-dark-primary">
-            Simulador
-          </h1>
-          <p className="mt-1 text-sm text-text-secondary dark:text-text-dark-secondary">
-            Simule cenários de investimento e compare projeções futuras
-          </p>
-        </div>
-        <div className="flex bg-slate-100 dark:bg-slate-800 p-1 rounded-lg">
-          <button
-            onClick={() => setActiveTab('simulador')}
-            className={`px-4 py-2 rounded-md text-sm font-medium transition-colors flex items-center gap-2 ${
-              activeTab === 'simulador'
-                ? 'bg-white dark:bg-slate-700 text-primary dark:text-text-dark-primary shadow-sm'
-                : 'text-[var(--color-text-secondary)] dark:text-[var(--color-text-dark-secondary)] hover:text-primary dark:hover:text-white'
-            }`}
-          >
-            <TrendingUp size={16} />
-            Nova Simulação
-          </button>
-          <button
-            onClick={() => setActiveTab('comparacao')}
-            className={`px-4 py-2 rounded-md text-sm font-medium transition-colors flex items-center gap-2 ${
-              activeTab === 'comparacao'
-                ? 'bg-white dark:bg-slate-700 text-primary dark:text-text-dark-primary shadow-sm'
-                : 'text-[var(--color-text-secondary)] dark:text-[var(--color-text-dark-secondary)] hover:text-primary dark:hover:text-white'
-            }`}
-          >
-            <Scale size={16} />
-            Comparação
-          </button>
-        </div>
-      </div>
+    <div className="space-y-8">
+      <TituloPagina titulo="Simulador">
+        {aba('simulador', 'Nova Simulação')}
+        {aba('comparacao', 'Comparação')}
+      </TituloPagina>
 
       {activeTab === 'simulador' ? (
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <div className="lg:col-span-1">
-            <Card className="p-6">
-              <SimuladorForm />
-            </Card>
+        <div className="grid gap-x-14 gap-y-8 lg:grid-cols-[18rem_minmax(0,1fr)] lg:grid-rows-[auto_1fr]">
+          <div className="lg:col-start-2">
+            <RespostaSimulacao resultado={projectionResult} />
           </div>
-          
-          <div className="min-w-0 lg:col-span-2 space-y-6">
-            <Card className="p-6">
-              <h3 className="text-lg font-semibold text-primary dark:text-text-dark-primary mb-4">
-                Evolução Patrimonial
-              </h3>
-              <SimuladorGrafico resultado={projectionResult} />
-            </Card>
-            
+          <div className="lg:col-start-1 lg:row-span-2 lg:row-start-1">
+            <SimuladorForm />
+          </div>
+          <div className="min-w-0 space-y-6 lg:col-start-2">
             {metodo === 'monte_carlo' && erroCalculo && (
-              <p role="alert" className="rounded-md border border-red-300 bg-red-50 p-3 text-sm text-red-900 dark:border-red-800 dark:bg-red-900/20 dark:text-red-200">
+              <p role="alert" className="rounded-[10px] border-2 border-negativo p-3 text-negativo">
                 Não foi possível calcular a simulação. Altere um dos valores ou recarregue a página.
               </p>
             )}
+            <SimuladorGrafico />
             <SimuladorResultados resultado={projectionResult} />
           </div>
         </div>
