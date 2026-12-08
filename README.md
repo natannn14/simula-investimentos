@@ -4,17 +4,19 @@ Quem guarda um pouco por mês costuma não saber quanto isso pode valer daqui a 
 
 **[Como rodar](#como-rodar)** · [Ver código](src)
 
-![Tela do simulador com a evolução do patrimônio em 10 anos, usando dados fictícios](docs/simulador.png)
+![Tela inicial: uma frase calcula quanto R$ 500 por mês viram em 10 anos, com um quadrado para cada mês](docs/inicio.png)
 
 ## Três coisas que dá para fazer
 
-1. **Simular o futuro.** Informe quanto você já tem e quanto guarda por mês, e veja o gráfico mês a mês, com e sem o efeito da inflação.
+1. **Simular o futuro.** Informe quanto você já tem e quanto guarda por mês, e veja ano a ano quanto saiu do seu bolso e quanto foi rendimento, também em dinheiro de hoje.
 2. **Acompanhar a carteira.** Cadastre seus investimentos e veja quanto valem, quanto renderam e como estão divididos.
 3. **Planejar metas.** Diga quanto quer juntar e até quando, e o app calcula o aporte mensal necessário.
 
 Na primeira abertura há um botão **Ver demonstração**, que carrega uma carteira fictícia sem misturar com os seus dados.
 
-![Tela da carteira de demonstração, com totais separados em reais e dólares](docs/carteira.png)
+![Simulador com dados fictícios: barras por ano separando o dinheiro guardado do rendimento](docs/simulador.png)
+
+![Carteira de demonstração, com totais separados em reais e dólares](docs/carteira.png)
 
 > **Isto é uma simulação, não é recomendação de investimento.** Os valores são estimativas e não há garantia de rentabilidade.
 
@@ -75,7 +77,9 @@ Alguns pontos que valem a leitura:
 - Cada página e cada exportador é baixado só quando usado ([`App.tsx`](src/App.tsx)).
 - Os cálculos de dinheiro ficam separados da interface e têm testes próprios ([`domain/finance`](src/domain/finance)).
 
-**Cotações (opcional).** Para atualizar preços, informe em Configurações um token da [brapi.dev](https://brapi.dev). Ele fica salvo no seu navegador e é enviado à brapi junto com o código de cada ativo consultado. Fora isso, o app carrega fontes do Google Fonts.
+**Cotações (opcional).** Para atualizar preços, informe em Configurações um token da [brapi.dev](https://brapi.dev). Ele fica salvo no seu navegador e é enviado à brapi junto com o código de cada ativo consultado.
+
+As fontes Atkinson Hyperlegible e Bricolage Grotesque vão junto do app, em [`public/fonts`](public/fonts), com as licenças OFL de cada uma.
 
 ## Contato
 
