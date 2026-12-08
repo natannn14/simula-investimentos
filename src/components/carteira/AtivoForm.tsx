@@ -7,6 +7,7 @@ import { useToastStore } from "@/stores/toastStore";
 import { usePortfolioStore } from "@/stores/portfolioStore";
 import { Button, Input, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, Label } from "@/components/ui";
 import { HelpCircle } from "lucide-react";
+import { todayISO } from "@/utils/format";
 import { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider } from "@/components/ui/Tooltip";
 
 const ativoSchema = z.object({
@@ -56,7 +57,7 @@ export function AtivoForm() {
       quantidade: 0,
       precoMedio: 0,
       precoAtual: 0,
-      dataCompra: new Date().toISOString().split('T')[0],
+      dataCompra: todayISO(),
       classe: "renda_variavel",
       tipo: "acao_br",
     },

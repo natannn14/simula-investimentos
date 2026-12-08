@@ -2,7 +2,7 @@ import * as XLSX from 'xlsx';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import { db } from '@/services/database';
-import { formatCurrency, formatPercent } from '@/utils/format';
+import { formatCurrency, formatDate, formatDateTime, formatPercent } from '@/utils/format';
 
 export async function exportToExcel() {
   const wb = XLSX.utils.book_new();
@@ -21,7 +21,7 @@ export async function exportToExcel() {
     'Total Investido': a.quantidade * a.precoMedio,
     'Valor Atual': a.quantidade * a.precoAtual,
     'Rentabilidade (%)': ((a.precoAtual / a.precoMedio) - 1) * 100,
-    'Data Compra': new Date(a.dataCompra).toLocaleDateString(),
+    'Data Compra': formatDate(a.dataCompra),
     'Corretora': a.corretora
   }));
   const wsCarteira = XLSX.utils.json_to_sheet(carteiraData);
@@ -35,8 +35,8 @@ export async function exportToExcel() {
     Frequencia: a.frequencia,
     'Dia Execução': a.diaExecucao,
     'Crescimento Anual (%)': a.taxaCrescimento,
-    'Data Início': new Date(a.dataInicio).toLocaleDateString(),
-    'Data Fim': a.dataFim ? new Date(a.dataFim).toLocaleDateString() : '-',
+    'Data Início': formatDate(a.dataInicio),
+    'Data Fim': a.dataFim ? formatDate(a.dataFim) : '-',
     'Status': a.ativo ? 'Ativo' : 'Inativo'
   }));
   const wsAportes = XLSX.utils.json_to_sheet(aportesData);
@@ -53,7 +53,7 @@ export async function exportToExcel() {
     'Aporte Mensal': s.parametros.aporteMensal,
     'Patrimônio Final Nominal': s.resultados?.finalValueNominal || 0,
     'Patrimônio Final Real': s.resultados?.finalValueReal || 0,
-    'Data Simulação': new Date(s.dataCriacao).toLocaleString()
+    'Data Simulação': formatDateTime(s.dataCriacao)
   }));
   const wsSimulacoes = XLSX.utils.json_to_sheet(simulacoesData);
   XLSX.utils.book_append_sheet(wb, wsSimulacoes, "Simulações");
@@ -66,7 +66,7 @@ export async function exportToExcel() {
     'Valor Alvo': m.valorAlvo,
     'Valor Atual': m.valorAtual,
     'Progresso (%)': (m.valorAtual / m.valorAlvo) * 100,
-    Prazo: new Date(m.prazo).toLocaleDateString(),
+    Prazo: formatDate(m.prazo),
     Status: m.status,
     'Retorno Esperado A.A (%)': m.taxaRetornoAnual,
     'Inflação A.A (%)': m.taxaInflacaoAnual
@@ -103,7 +103,7 @@ export async function exportPortfolioToPDF() {
   doc.text("Relatório da Carteira", 14, 22);
   doc.setFontSize(11);
   doc.setTextColor(100);
-  doc.text(`Gerado em: ${new Date().toLocaleString()}`, 14, 30);
+  doc.text(`Gerado em: ${formatDateTime(new Date().toISOString())}`, 14, 30);
   
   // Patrimônio Total
   const total = ativos.reduce((acc, ativo) => acc + (ativo.quantidade * ativo.precoAtual), 0);
@@ -180,7 +180,7 @@ export async function exportSimulationToPDF(simulacaoId: number) {
   doc.text(`Relatório de Simulação: ${sim.nome}`, 14, 22);
   doc.setFontSize(11);
   doc.setTextColor(100);
-  doc.text(`Data: ${new Date(sim.dataCriacao).toLocaleString()}`, 14, 30);
+  doc.text(`Data: ${formatDateTime(sim.dataCriacao)}`, 14, 30);
   doc.text(`Método: ${sim.tipo === 'deterministico' ? 'Determinístico' : 'Monte Carlo'}`, 14, 36);
 
   // Params

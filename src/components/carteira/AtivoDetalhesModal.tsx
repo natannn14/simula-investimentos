@@ -3,7 +3,7 @@ import { db } from "@/services/database";
 import type { Ativo, MarketData } from "@/types";
 import { usePortfolioStore } from "@/stores/portfolioStore";
 import { Modal, ModalContent, ModalHeader, ModalTitle, ModalDescription, Button } from "@/components/ui";
-import { formatCurrency, formatPercent } from "@/utils/format";
+import { formatCurrency, formatDate, formatPercent } from "@/utils/format";
 import {
   LineChart,
   Line,
@@ -146,7 +146,7 @@ export function AtivoDetalhesModal() {
               </div>
               <div>
                 <span className="font-semibold text-[var(--color-text-secondary)] dark:text-[var(--color-text-dark-secondary)] block mb-1">Data da Compra</span>
-                <p>{new Date(ativo.dataCompra).toLocaleDateString()}</p>
+                <p>{formatDate(ativo.dataCompra)}</p>
               </div>
             </div>
 

@@ -4,6 +4,7 @@ import { db } from '@/services/database';
 import { Card, Button, Table, TableHeader, TableRow, TableHead, TableBody, TableCell } from '@/components/ui';
 import { FileDown, FileText, Download } from 'lucide-react';
 import { useToastStore } from '@/stores';
+import { formatDateTime } from '@/utils/format';
 
 export function RelatoriosPage() {
   const simulacoes = useLiveQuery(() => db.simulacoes.toArray());
@@ -126,7 +127,7 @@ export function RelatoriosPage() {
                         {sim.nome}
                       </TableCell>
                       <TableCell className="text-[var(--color-text-secondary)] dark:text-[var(--color-text-dark-secondary)]">
-                        {new Date(sim.dataCriacao).toLocaleString()}
+                        {formatDateTime(sim.dataCriacao)}
                       </TableCell>
                       <TableCell className="text-right">
                         <Button
