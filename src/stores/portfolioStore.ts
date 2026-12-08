@@ -13,10 +13,6 @@ interface PortfolioState {
   openDetalhesModal: (ativoId: number) => void;
   closeDetalhesModal: () => void;
 
-  // Allocation Modal
-  isAlocacaoModalOpen: boolean;
-  openAlocacaoModal: () => void;
-  closeAlocacaoModal: () => void;
 }
 
 export const usePortfolioStore = create<PortfolioState>((set) => ({
@@ -29,8 +25,4 @@ export const usePortfolioStore = create<PortfolioState>((set) => ({
   viewingAtivoId: null,
   openDetalhesModal: (ativoId: number) => set({ isDetalhesModalOpen: true, viewingAtivoId: ativoId }),
   closeDetalhesModal: () => set({ isDetalhesModalOpen: false, viewingAtivoId: null }),
-
-  isAlocacaoModalOpen: false,
-  openAlocacaoModal: () => set({ isAlocacaoModalOpen: true }),
-  closeAlocacaoModal: () => set({ isAlocacaoModalOpen: false }),
 }));

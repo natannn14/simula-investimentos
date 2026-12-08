@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { useForm, Controller } from "react-hook-form";
+import { useForm, useWatch, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { db } from "@/services/database";
@@ -7,7 +7,12 @@ import { useToastStore } from "@/stores/toastStore";
 import { usePortfolioStore } from "@/stores/portfolioStore";
 import { Button, Input, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, Label } from "@/components/ui";
 import { HelpCircle } from "lucide-react";
+import { todayISO } from "@/utils/format";
 import { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider } from "@/components/ui/Tooltip";
+
+// Campo apagado chega como NaN e é recusado, em vez de virar zero.
+const numero = () => z.coerce.number<number>({ error: "Preencha um número" });
+const opcional = { setValueAs: (v: unknown) => (v === "" || v == null ? undefined : Number(v)) };
 
 const ativoSchema = z.object({
   ticker: z.string().min(1, "Ticker obrigatório"),
@@ -19,19 +24,19 @@ const ativoSchema = z.object({
   ]),
   classe: z.enum(["renda_variavel", "renda_fixa", "multimercado", "cambial", "cripto", "alternativo"]),
   moeda: z.enum(["BRL", "USD", "EUR"]),
-  quantidade: z.coerce.number().min(0, "Quantidade inválida"),
-  precoMedio: z.coerce.number().min(0, "Preço médio inválido"),
-  precoAtual: z.coerce.number().min(0, "Preço atual inválido"),
+  quantidade: numero().min(0, "Quantidade inválida"),
+  precoMedio: numero().min(0, "Preço médio inválido"),
+  precoAtual: numero().min(0, "Preço atual inválido"),
   dataCompra: z.string().min(1, "Data obrigatória"),
   corretora: z.string().min(1, "Corretora obrigatória"),
   ativo: z.boolean(),
-  dyAnual: z.coerce.number().optional(),
+  dyAnual: z.coerce.number<number>().optional(),
   
   // Renda Fixa fields (optional but conditionally required in UI)
   rentabilidadeTipo: z.enum(['prefixado', 'pos_fixado', 'indexado']).optional(),
   indexador: z.enum(['CDI', 'IPCA', 'SELIC', 'outro']).optional(),
-  taxaPercentual: z.coerce.number().optional(),
-  spread: z.coerce.number().optional(),
+  taxaPercentual: z.coerce.number<number>().optional(),
+  spread: z.coerce.number<number>().optional(),
 });
 
 type AtivoFormData = z.infer<typeof ativoSchema>;
@@ -44,7 +49,6 @@ export function AtivoForm() {
     register,
     handleSubmit,
     control,
-    watch,
     reset,
     setValue,
     formState: { errors, isSubmitting },
@@ -56,15 +60,15 @@ export function AtivoForm() {
       quantidade: 0,
       precoMedio: 0,
       precoAtual: 0,
-      dataCompra: new Date().toISOString().split('T')[0],
+      dataCompra: todayISO(),
       classe: "renda_variavel",
       tipo: "acao_br",
     },
   });
 
-  const tipoAtual = watch("tipo");
+  const tipoAtual = useWatch({ control, name: "tipo" });
   const isRendaFixa = tipoAtual.startsWith("renda_fixa");
-  const precoMedio = watch("precoMedio");
+  const precoMedio = useWatch({ control, name: "precoMedio" });
 
   // Pre-fill precoAtual with precoMedio on creation
   useEffect(() => {
@@ -84,7 +88,7 @@ export function AtivoForm() {
               dataCompra: ativo.dataCompra.split('T')[0], // ensure date format for input type="date"
             });
           }
-        } catch (error) {
+        } catch {
           showError("Carregar ativo", "Erro no banco de dados");
         }
       }
@@ -118,17 +122,17 @@ export function AtivoForm() {
         addToast("Ativo criado com sucesso", "success");
       }
       closeAtivoModal();
-    } catch (error) {
+    } catch {
       showError("Salvar ativo", "Erro de gravação no banco local");
     }
   };
 
-  const labelWithTooltip = (text: string, tooltip: string) => (
+  const labelWithTooltip = (id: string, text: string, tooltip: string) => (
     <div className="flex items-center gap-1 mb-2">
-      <Label>{text}</Label>
+      <Label htmlFor={id}>{text}</Label>
       <Tooltip>
-        <TooltipTrigger type="button" tabIndex={-1} onClick={(e) => e.preventDefault()}>
-          <HelpCircle className="h-4 w-4 text-[var(--color-text-secondary)] dark:text-[var(--color-text-dark-secondary)] hover:text-[var(--color-text-primary)] dark:text-[var(--color-text-dark-primary)] transition-colors" />
+        <TooltipTrigger type="button" aria-label={`Ajuda sobre ${text}`} onClick={(e) => e.preventDefault()}>
+          <HelpCircle className="h-4 w-4 text-ardosia hover:text-tinta transition-colors" />
         </TooltipTrigger>
         <TooltipContent side="top">
           <p className="max-w-[200px] text-center">{tooltip}</p>
@@ -140,28 +144,28 @@ export function AtivoForm() {
   return (
     <TooltipProvider delayDuration={100}>
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="space-y-1">
-            <Label>Ticker</Label>
-            <Input {...register("ticker")} placeholder="PETR4" />
-            {errors.ticker && <span className="text-xs text-red-500">{errors.ticker.message}</span>}
+            <Label htmlFor="ticker">Ticker</Label>
+            <Input id="ticker" {...register("ticker")} placeholder="PETR4" />
+            {errors.ticker && <span className="text-xs text-negativo">{errors.ticker.message}</span>}
           </div>
           <div className="space-y-1">
-            <Label>Nome</Label>
-            <Input {...register("nome")} placeholder="Petrobras PN" />
-            {errors.nome && <span className="text-xs text-red-500">{errors.nome.message}</span>}
+            <Label htmlFor="nome">Nome</Label>
+            <Input id="nome" {...register("nome")} placeholder="Petrobras PN" />
+            {errors.nome && <span className="text-xs text-negativo">{errors.nome.message}</span>}
           </div>
         </div>
 
-        <div className="grid grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div className="space-y-1">
-            <Label>Tipo</Label>
+            <Label htmlFor="tipo">Tipo</Label>
             <Controller
               control={control}
               name="tipo"
               render={({ field }) => (
                 <Select value={field.value} onValueChange={field.onChange}>
-                  <SelectTrigger><SelectValue placeholder="Selecione" /></SelectTrigger>
+                  <SelectTrigger id="tipo"><SelectValue placeholder="Selecione" /></SelectTrigger>
                   <SelectContent>
                     <SelectItem value="acao_br">Ação (BR)</SelectItem>
                     <SelectItem value="fii">FII</SelectItem>
@@ -179,13 +183,13 @@ export function AtivoForm() {
             />
           </div>
           <div className="space-y-1">
-            <Label>Classe</Label>
+            <Label htmlFor="classe">Classe</Label>
             <Controller
               control={control}
               name="classe"
               render={({ field }) => (
                 <Select value={field.value} onValueChange={field.onChange}>
-                  <SelectTrigger><SelectValue placeholder="Selecione" /></SelectTrigger>
+                  <SelectTrigger id="classe"><SelectValue placeholder="Selecione" /></SelectTrigger>
                   <SelectContent>
                     <SelectItem value="renda_variavel">Renda Variável</SelectItem>
                     <SelectItem value="renda_fixa">Renda Fixa</SelectItem>
@@ -199,13 +203,13 @@ export function AtivoForm() {
             />
           </div>
           <div className="space-y-1">
-            <Label>Moeda</Label>
+            <Label htmlFor="moeda">Moeda</Label>
             <Controller
               control={control}
               name="moeda"
               render={({ field }) => (
                 <Select value={field.value} onValueChange={field.onChange}>
-                  <SelectTrigger><SelectValue placeholder="Selecione" /></SelectTrigger>
+                  <SelectTrigger id="moeda"><SelectValue placeholder="Selecione" /></SelectTrigger>
                   <SelectContent>
                     <SelectItem value="BRL">BRL</SelectItem>
                     <SelectItem value="USD">USD</SelectItem>
@@ -217,55 +221,55 @@ export function AtivoForm() {
           </div>
         </div>
 
-        <div className="grid grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div className="space-y-1">
-            <Label>Quantidade</Label>
-            <Input type="number" step="0.0001" {...register("quantidade")} />
-            {errors.quantidade && <span className="text-xs text-red-500">{errors.quantidade.message}</span>}
+            <Label htmlFor="quantidade">Quantidade</Label>
+            <Input id="quantidade" type="number" step="0.0001" {...register("quantidade", { valueAsNumber: true })} />
+            {errors.quantidade && <span className="text-xs text-negativo">{errors.quantidade.message}</span>}
           </div>
           <div className="space-y-1">
-            {labelWithTooltip("Preço Médio", "O quanto você pagou em média por unidade deste ativo.")}
-            <Input type="number" step="0.01" {...register("precoMedio")} />
-            {errors.precoMedio && <span className="text-xs text-red-500">{errors.precoMedio.message}</span>}
+            {labelWithTooltip("precoMedio", "Preço Médio", "O quanto você pagou em média por unidade deste ativo.")}
+            <Input id="precoMedio" type="number" step="0.01" {...register("precoMedio", { valueAsNumber: true })} />
+            {errors.precoMedio && <span className="text-xs text-negativo">{errors.precoMedio.message}</span>}
           </div>
           <div className="space-y-1">
-            <Label>Preço Atual</Label>
-            <Input type="number" step="0.01" {...register("precoAtual")} />
-            <p className="text-[10px] text-[var(--color-text-secondary)] dark:text-[var(--color-text-dark-secondary)] leading-tight mt-1">Este valor não é atualizado automaticamente nesta fase. Mantenha-o manual.</p>
-            {errors.precoAtual && <span className="text-xs text-red-500">{errors.precoAtual.message}</span>}
+            <Label htmlFor="precoAtual">Preço Atual</Label>
+            <Input id="precoAtual" type="number" step="0.01" {...register("precoAtual", { valueAsNumber: true })} />
+            <p className="text-[10px] text-ardosia leading-tight mt-1">Não é atualizado sozinho. Edite aqui ou use Sincronizar Cotações.</p>
+            {errors.precoAtual && <span className="text-xs text-negativo">{errors.precoAtual.message}</span>}
           </div>
         </div>
 
-        <div className="grid grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div className="space-y-1">
-            <Label>Data da Compra</Label>
-            <Input type="date" {...register("dataCompra")} />
-            {errors.dataCompra && <span className="text-xs text-red-500">{errors.dataCompra.message}</span>}
+            <Label htmlFor="dataCompra">Data da Compra</Label>
+            <Input id="dataCompra" type="date" {...register("dataCompra")} />
+            {errors.dataCompra && <span className="text-xs text-negativo">{errors.dataCompra.message}</span>}
           </div>
           <div className="space-y-1">
-            <Label>Corretora</Label>
-            <Input {...register("corretora")} />
-            {errors.corretora && <span className="text-xs text-red-500">{errors.corretora.message}</span>}
+            <Label htmlFor="corretora">Corretora</Label>
+            <Input id="corretora" {...register("corretora")} />
+            {errors.corretora && <span className="text-xs text-negativo">{errors.corretora.message}</span>}
           </div>
           <div className="space-y-1">
-            {labelWithTooltip("DY Anual (%)", "Dividend yield anual esperado. Insira o valor em % (ex: 8.5).")}
-            <Input type="number" step="0.01" {...register("dyAnual")} placeholder="ex: 8.5" />
-            {errors.dyAnual && <span className="text-xs text-red-500">{errors.dyAnual.message}</span>}
+            {labelWithTooltip("dyAnual", "DY Anual (%)", "Dividend yield anual esperado. Insira o valor em % (ex: 8.5).")}
+            <Input id="dyAnual" type="number" step="0.01" {...register("dyAnual", opcional)} placeholder="ex: 8.5" />
+            {errors.dyAnual && <span className="text-xs text-negativo">{errors.dyAnual.message}</span>}
           </div>
         </div>
 
         {isRendaFixa && (
-          <div className="rounded-md border border-[var(--color-border-light)] dark:border-[var(--color-border-dark)] p-4 space-y-4 bg-muted/20">
+          <div className="rounded-[10px] border-2 p-4 space-y-4">
             <h4 className="text-sm font-semibold">Parâmetros de Renda Fixa</h4>
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-1">
-                <Label>Tipo de Rentabilidade</Label>
+                <Label htmlFor="rentabilidadeTipo">Tipo de Rentabilidade</Label>
                 <Controller
                   control={control}
                   name="rentabilidadeTipo"
                   render={({ field }) => (
                     <Select value={field.value} onValueChange={field.onChange}>
-                      <SelectTrigger><SelectValue placeholder="Opcional" /></SelectTrigger>
+                      <SelectTrigger id="rentabilidadeTipo"><SelectValue placeholder="Opcional" /></SelectTrigger>
                       <SelectContent>
                         <SelectItem value="prefixado">Prefixado</SelectItem>
                         <SelectItem value="pos_fixado">Pós-fixado</SelectItem>
@@ -276,13 +280,13 @@ export function AtivoForm() {
                 />
               </div>
               <div className="space-y-1">
-                {labelWithTooltip("Indexador", "Taxa de referência para o rendimento, como CDI, IPCA ou SELIC.")}
+                {labelWithTooltip("indexador", "Indexador", "Taxa de referência para o rendimento, como CDI, IPCA ou SELIC.")}
                 <Controller
                   control={control}
                   name="indexador"
                   render={({ field }) => (
                     <Select value={field.value} onValueChange={field.onChange}>
-                      <SelectTrigger><SelectValue placeholder="Opcional" /></SelectTrigger>
+                      <SelectTrigger id="indexador"><SelectValue placeholder="Opcional" /></SelectTrigger>
                       <SelectContent>
                         <SelectItem value="CDI">CDI</SelectItem>
                         <SelectItem value="IPCA">IPCA</SelectItem>
@@ -294,19 +298,19 @@ export function AtivoForm() {
                 />
               </div>
               <div className="space-y-1">
-                <Label>Taxa Percentual (% do CDI ou Pré)</Label>
-                <Input type="number" step="0.01" {...register("taxaPercentual")} placeholder="ex: 100 ou 10.5" />
+                <Label htmlFor="taxaPercentual">Taxa Percentual (% do CDI ou Pré)</Label>
+                <Input id="taxaPercentual" type="number" step="0.01" {...register("taxaPercentual", opcional)} placeholder="ex: 100 ou 10.5" />
               </div>
               <div className="space-y-1">
-                <Label>Spread (ex: +2% no IPCA+)</Label>
-                <Input type="number" step="0.01" {...register("spread")} placeholder="ex: 2" />
+                <Label htmlFor="spread">Spread (ex: +2% no IPCA+)</Label>
+                <Input id="spread" type="number" step="0.01" {...register("spread", opcional)} placeholder="ex: 2" />
               </div>
             </div>
           </div>
         )}
 
         <div className="flex items-center space-x-2 pt-2">
-          <input type="checkbox" id="ativo" className="h-4 w-4 rounded border-gray-300" {...register("ativo")} />
+          <input type="checkbox" id="ativo" className="h-5 w-5 rounded accent-[var(--cobalto)]" {...register("ativo")} />
           <Label htmlFor="ativo">Ativo na carteira (Em aberto)</Label>
         </div>
 

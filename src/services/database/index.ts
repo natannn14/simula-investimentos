@@ -9,6 +9,7 @@ import type {
   MarketData,
   TaxRule,
 } from '@/types';
+import { databaseName, isDemo, seedDemo } from '@/services/demo';
 
 export class InvestimentosDB extends Dexie {
   ativos!: Table<Ativo, number>;
@@ -20,8 +21,8 @@ export class InvestimentosDB extends Dexie {
   marketData!: Table<MarketData, number>;
   taxRules!: Table<TaxRule, number>;
 
-  constructor() {
-    super('InvestimentosDB');
+  constructor(name: string) {
+    super(name);
 
     this.version(1).stores({
       // Primary key auto-increment + indexed fields
@@ -45,4 +46,11 @@ export class InvestimentosDB extends Dexie {
   }
 }
 
-export const db = new InvestimentosDB();
+export const db = new InvestimentosDB(databaseName());
+
+// Roda só na criação do banco, e só preenche o banco de demonstração.
+if (isDemo()) {
+  db.on('populate', (transaction) => {
+    seedDemo((name) => transaction.table(name));
+  });
+}

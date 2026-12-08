@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
+import { SIMULATOR_KEY, DEMO_SIMULATOR_KEY, isDemo } from '@/services/demo';
 export type Cenario = 'pessimista' | 'medio' | 'otimista' | 'personalizado';
 export type MetodoSimulacao = 'deterministico' | 'monte_carlo';
 
@@ -39,11 +40,23 @@ interface SimulatorState {
   clearSimulacoesSelecionadas: () => void;
 }
 
-const CENARIOS_PRESETS = {
+export const CENARIOS_PRESETS = {
   pessimista: { taxaRetornoAnual: 6, taxaInflacao: 8 },
   medio: { taxaRetornoAnual: 10, taxaInflacao: 4.5 },
   otimista: { taxaRetornoAnual: 15, taxaInflacao: 3 },
 };
+
+/** Versões antigas salvavam texto no navegador: converte e descarta o que não for número. */
+function lerParametros(salvos: Record<string, unknown> | undefined, padrao: SimulacaoParametrosUI) {
+  const parametros = { ...padrao, ...salvos } as Record<string, unknown>;
+  for (const [campo, valorPadrao] of Object.entries(padrao)) {
+    if (typeof valorPadrao !== 'number') continue;
+    const valor = parametros[campo];
+    const numero = valor === '' || valor === null ? NaN : Number(valor);
+    parametros[campo] = Number.isFinite(numero) ? numero : valorPadrao;
+  }
+  return parametros as unknown as SimulacaoParametrosUI;
+}
 
 export const useSimulatorStore = create<SimulatorState>()(
   persist(
@@ -111,7 +124,16 @@ export const useSimulatorStore = create<SimulatorState>()(
       clearSimulacoesSelecionadas: () => set({ simulacoesSelecionadas: [] }),
     }),
     {
-      name: 'simula-investimentos-simulator-store',
+      // A demonstração guarda os parâmetros à parte, como faz com o banco.
+      name: isDemo() ? DEMO_SIMULATOR_KEY : SIMULATOR_KEY,
+      merge: (persisted, current) => {
+        const salvo = (persisted ?? {}) as Partial<SimulatorState>;
+        return {
+          ...current,
+          ...salvo,
+          parametros: lerParametros(salvo.parametros as unknown as Record<string, unknown>, current.parametros),
+        };
+      },
       partialize: (state) => ({ 
         metodo: state.metodo,
         taxaRendaPassiva: state.taxaRendaPassiva,

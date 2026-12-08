@@ -1,187 +1,45 @@
 import { useMemo } from 'react';
-import {
-  LineChart,
-  Line,
-  AreaChart,
-  Area,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  ResponsiveContainer,
-  Legend
-} from 'recharts';
-import type { ProjectionResult } from '@/domain/finance/types';
-import { formatCurrency } from '@/utils/format';
+import { Area, CartesianGrid, ComposedChart, Legend, Line, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { useSimulatorStore } from '@/stores';
+import { reais } from '@/utils/projecao';
 
-interface SimuladorGraficoProps {
-  resultado: ProjectionResult | null;
-}
+const eixo = { fontSize: 12, fill: 'var(--ardosia)' };
+const curto = new Intl.NumberFormat('pt-BR', { notation: 'compact', maximumFractionDigits: 1 });
 
-export function SimuladorGrafico({ resultado }: SimuladorGraficoProps) {
+/** Faixa do Monte Carlo: 90% das simulações e o resultado do meio. */
+export function SimuladorGrafico() {
   const { metodo, monteCarloResultados, isSimulating } = useSimulatorStore();
 
-  const dataDeterministico = useMemo(() => {
-    if (metodo !== 'deterministico' || !resultado) return [];
-    return resultado.months.map(m => ({
-      mes: `Mês ${m.month}`,
-      'Patrimônio Nominal': m.endingValue,
-      'Patrimônio Real': m.endingValueReal,
-      'Total Aportado': m.capitalContributed,
-    }));
-  }, [resultado, metodo]);
-
-  const dataMonteCarlo = useMemo(() => {
-    if (metodo !== 'monte_carlo' || !monteCarloResultados) return [];
-    const p = monteCarloResultados.percentiles;
-    return p.p50.map((val: number, i: number) => ({
+  const dados = useMemo(() => {
+    const p = monteCarloResultados?.percentiles;
+    if (!p) return [];
+    return p.p50.map((mediana: number, i: number) => ({
       mes: `Mês ${i}`,
-      'Mediana (P50)': val,
-      'Pior Cenário (P5)': p.p5[i],
-      'Melhor Cenário (P95)': p.p95[i],
-      // Banda para o AreaChart
-      'Banda (P5-P95)': [p.p5[i], p.p95[i]]
+      'Resultado do meio': mediana,
+      '90% das simulações': [p.p5[i], p.p95[i]],
     }));
-  }, [monteCarloResultados, metodo]);
+  }, [monteCarloResultados]);
 
-  if (metodo === 'monte_carlo' && isSimulating) {
-    return (
-      <div className="flex h-[300px] items-center justify-center rounded-lg border border-dashed border-[var(--color-border-light)] dark:border-[var(--color-border-dark)]">
-        <p className="text-sm text-primary animate-pulse">
-          Calculando 10.000 trajetórias estatísticas...
-        </p>
-      </div>
-    );
-  }
-
-  if (metodo === 'monte_carlo' && dataMonteCarlo.length > 0) {
-    return (
-      <div className="h-[400px] w-full">
-        <ResponsiveContainer width="100%" height="100%">
-          <AreaChart
-            data={dataMonteCarlo}
-            margin={{ top: 20, right: 30, left: 20, bottom: 5 }}
-          >
-            <CartesianGrid strokeDasharray="3 3" opacity={0.3} />
-            <XAxis 
-              dataKey="mes" 
-              tick={{ fontSize: 12, fill: 'var(--color-text-secondary)' }}
-              tickLine={false}
-              axisLine={false}
-              minTickGap={30}
-            />
-            <YAxis 
-              tickFormatter={(value) => formatCurrency(value)}
-              tick={{ fontSize: 12, fill: 'var(--color-text-secondary)' }}
-              tickLine={false}
-              axisLine={false}
-              width={80}
-            />
-            <Tooltip
-              formatter={(value: any) => formatCurrency(Number(value))}
-              contentStyle={{ 
-                backgroundColor: 'var(--color-card-light)',
-                borderColor: 'var(--color-border-light)',
-                borderRadius: '8px'
-              }}
-              itemStyle={{ fontSize: '14px' }}
-              labelStyle={{ color: 'var(--color-text-secondary)', marginBottom: '8px' }}
-            />
-            <Legend wrapperStyle={{ paddingTop: '20px' }} />
-            
-            <Area
-              type="monotone"
-              dataKey="Banda (P5-P95)"
-              stroke="none"
-              fill="var(--color-primary)"
-              fillOpacity={0.15}
-              activeDot={false}
-            />
-            <Line
-              type="monotone"
-              dataKey="Mediana (P50)"
-              stroke="var(--color-primary)"
-              strokeWidth={3}
-              dot={false}
-              activeDot={{ r: 6 }}
-            />
-          </AreaChart>
-        </ResponsiveContainer>
-      </div>
-    );
-  }
-
-  if (metodo === 'deterministico' && dataDeterministico.length > 0) {
-    return (
-      <div className="h-[400px] w-full">
-        <ResponsiveContainer width="100%" height="100%">
-          <LineChart
-            data={dataDeterministico}
-            margin={{ top: 20, right: 30, left: 20, bottom: 5 }}
-          >
-            <CartesianGrid strokeDasharray="3 3" opacity={0.3} />
-            <XAxis 
-              dataKey="mes" 
-              tick={{ fontSize: 12, fill: 'var(--color-text-secondary)' }}
-              tickLine={false}
-              axisLine={false}
-              minTickGap={30}
-            />
-            <YAxis 
-              tickFormatter={(value) => formatCurrency(value)}
-              tick={{ fontSize: 12, fill: 'var(--color-text-secondary)' }}
-              tickLine={false}
-              axisLine={false}
-              width={80}
-            />
-            <Tooltip
-              formatter={(value: any) => formatCurrency(Number(value))}
-              contentStyle={{ 
-                backgroundColor: 'var(--color-card-light)',
-                borderColor: 'var(--color-border-light)',
-                borderRadius: '8px'
-              }}
-              itemStyle={{ fontSize: '14px' }}
-              labelStyle={{ color: 'var(--color-text-secondary)', marginBottom: '8px' }}
-            />
-            <Legend wrapperStyle={{ paddingTop: '20px' }} />
-            
-            <Line
-              type="monotone"
-              dataKey="Patrimônio Nominal"
-              stroke="var(--color-primary)"
-              strokeWidth={3}
-              dot={false}
-              activeDot={{ r: 6 }}
-            />
-            <Line
-              type="monotone"
-              dataKey="Patrimônio Real"
-              stroke="var(--color-secondary)"
-              strokeWidth={2}
-              strokeDasharray="5 5"
-              dot={false}
-              activeDot={{ r: 4 }}
-            />
-            <Line
-              type="monotone"
-              dataKey="Total Aportado"
-              stroke="#94a3b8"
-              strokeWidth={2}
-              dot={false}
-            />
-          </LineChart>
-        </ResponsiveContainer>
-      </div>
-    );
-  }
+  if (metodo !== 'monte_carlo' || isSimulating || dados.length === 0) return null;
+  if (monteCarloResultados.portfolioStats.assetsStats.length === 0) return null;
 
   return (
-    <div className="flex h-[300px] items-center justify-center rounded-lg border border-dashed border-[var(--color-border-light)] dark:border-[var(--color-border-dark)]">
-      <p className="text-sm text-[var(--color-text-secondary)] dark:text-[var(--color-text-dark-secondary)]">
-        Preencha os parâmetros para ver a projeção.
-      </p>
+    <div className="h-72 w-full sm:h-96">
+      <ResponsiveContainer width="100%" height="100%">
+        <ComposedChart data={dados} margin={{ top: 10, right: 8, left: 0, bottom: 0 }}>
+          <CartesianGrid vertical={false} stroke="var(--nevoa)" />
+          <XAxis dataKey="mes" tick={eixo} tickLine={false} minTickGap={30} stroke="var(--tinta)" />
+          <YAxis tickFormatter={(v) => `R$ ${curto.format(v)}`.replace(/\s/g, '\u00a0')} tick={eixo} tickLine={false} axisLine={false} width={72} />
+          <Tooltip
+            formatter={(valor) => (Array.isArray(valor) ? valor.map((v) => reais(Number(v))).join(' a ') : reais(Number(valor)))}
+            contentStyle={{ backgroundColor: 'var(--superficie)', borderColor: 'var(--nevoa)', borderRadius: 10 }}
+            labelStyle={{ color: 'var(--ardosia)' }}
+          />
+          <Legend formatter={(nome) => <span className="text-tinta">{nome}</span>} />
+          <Area type="monotone" dataKey="90% das simulações" stroke="var(--contorno)" fill="var(--contorno)" fillOpacity={0.25} />
+          <Line type="monotone" dataKey="Resultado do meio" stroke="var(--tinta)" strokeWidth={3} dot={false} />
+        </ComposedChart>
+      </ResponsiveContainer>
     </div>
   );
 }

@@ -12,8 +12,10 @@ import {
   TableRow,
 } from "@/components/ui/Table";
 import { Button } from "@/components/ui/Button";
+import { TIPO_ATIVO_LABELS } from "@/utils/labels";
 import { Eye, Edit2, ToggleLeft, ToggleRight, Trash2 } from "lucide-react";
 import { formatCurrency, formatPercent } from "@/utils/format";
+import { totalsByCurrency } from "@/domain/portfolio";
 import {
   Modal,
   ModalContent,
@@ -30,15 +32,22 @@ export function AtivosTable() {
   const [deleteId, setDeleteId] = useState<number | null>(null);
 
   if (!ativos) return <div className="p-4 text-center">Carregando carteira...</div>;
-  if (ativos.length === 0) return <div className="p-4 text-center">Nenhum ativo cadastrado.</div>;
+  if (ativos.length === 0) {
+    return (
+      <div className="space-y-3 rounded-[10px] border-2 border-dashed p-6">
+        <p className="font-bold">Nenhum ativo cadastrado.</p>
+        <Button onClick={() => openAtivoModal()}>Adicionar o primeiro ativo</Button>
+      </div>
+    );
+  }
 
-  const totalValor = ativos.reduce((acc, ativo) => acc + (ativo.quantidade * ativo.precoAtual), 0);
+  const totalPorMoeda = new Map(totalsByCurrency(ativos).map((t) => [t.moeda, t.atual]));
 
   const handleToggleAtivo = async (id: number, currentStatus: boolean) => {
     try {
       await db.ativos.update(id, { ativo: !currentStatus });
       addToast(`Ativo ${!currentStatus ? 'ativado' : 'desativado'} com sucesso`, "success");
-    } catch (e) {
+    } catch {
       showError("Alterar status", "Erro ao atualizar banco de dados");
     }
   };
@@ -48,7 +57,7 @@ export function AtivosTable() {
     try {
       await db.ativos.delete(deleteId);
       addToast("Ativo excluído com sucesso", "success");
-    } catch (e) {
+    } catch {
       showError("Excluir ativo", "Erro ao excluir do banco de dados");
     } finally {
       setDeleteId(null);
@@ -56,7 +65,7 @@ export function AtivosTable() {
   };
 
   return (
-    <div className="rounded-md border bg-card">
+    <div className="min-w-0 border-y-2 border-tinta">
       <Table>
         <TableHeader>
           <TableRow>
@@ -73,17 +82,18 @@ export function AtivosTable() {
         <TableBody>
           {ativos.map((ativo) => {
             const valorTotal = ativo.quantidade * ativo.precoAtual;
+            const totalValor = totalPorMoeda.get(ativo.moeda) ?? 0;
             const participacao = totalValor > 0 ? valorTotal / totalValor : 0;
             const isAtivo = ativo.ativo;
 
             return (
               <TableRow key={ativo.id} className={!isAtivo ? "opacity-50" : ""}>
                 <TableCell className="font-medium">{ativo.ticker}</TableCell>
-                <TableCell className="uppercase text-xs">{ativo.tipo.replace('_', ' ')}</TableCell>
+                <TableCell className="text-xs">{TIPO_ATIVO_LABELS[ativo.tipo]}</TableCell>
                 <TableCell className="text-right">{ativo.quantidade.toLocaleString()}</TableCell>
-                <TableCell className="text-right">{formatCurrency(ativo.precoMedio)}</TableCell>
-                <TableCell className="text-right">{formatCurrency(ativo.precoAtual)}</TableCell>
-                <TableCell className="text-right">{formatCurrency(valorTotal)}</TableCell>
+                <TableCell className="text-right">{formatCurrency(ativo.precoMedio, ativo.moeda)}</TableCell>
+                <TableCell className="text-right">{formatCurrency(ativo.precoAtual, ativo.moeda)}</TableCell>
+                <TableCell className="text-right">{formatCurrency(valorTotal, ativo.moeda)}</TableCell>
                 <TableCell className="text-right">{formatPercent(participacao)}</TableCell>
                 <TableCell>
                   <div className="flex items-center justify-center gap-1">
@@ -92,6 +102,7 @@ export function AtivosTable() {
                       size="icon"
                       onClick={() => openDetalhesModal(ativo.id!)}
                       title="Ver Detalhes"
+                      aria-label={`Ver detalhes de ${ativo.ticker}`}
                     >
                       <Eye className="h-4 w-4" />
                     </Button>
@@ -100,6 +111,7 @@ export function AtivosTable() {
                       size="icon"
                       onClick={() => openAtivoModal(ativo.id!)}
                       title="Editar Ativo"
+                      aria-label={`Editar ${ativo.ticker}`}
                     >
                       <Edit2 className="h-4 w-4" />
                     </Button>
@@ -108,15 +120,17 @@ export function AtivosTable() {
                       size="icon"
                       onClick={() => handleToggleAtivo(ativo.id!, isAtivo)}
                       title={isAtivo ? "Desativar" : "Ativar"}
+                      aria-label={`${isAtivo ? "Desativar" : "Ativar"} ${ativo.ticker}`}
                     >
-                      {isAtivo ? <ToggleRight className="h-4 w-4 text-green-500" /> : <ToggleLeft className="h-4 w-4 text-[var(--color-text-secondary)] dark:text-[var(--color-text-dark-secondary)]" />}
+                      {isAtivo ? <ToggleRight className="h-4 w-4 text-positivo" /> : <ToggleLeft className="h-4 w-4 text-ardosia" />}
                     </Button>
                     <Button
                       variant="ghost"
                       size="icon"
                       onClick={() => setDeleteId(ativo.id!)}
                       title="Excluir Ativo"
-                      className="text-red-500 hover:text-red-700"
+                      aria-label={`Excluir ${ativo.ticker}`}
+                      className="text-negativo"
                     >
                       <Trash2 className="h-4 w-4" />
                     </Button>
@@ -139,7 +153,7 @@ export function AtivosTable() {
           </ModalHeader>
           <div className="flex justify-end space-x-2 pt-4">
             <Button variant="outline" onClick={() => setDeleteId(null)}>Cancelar</Button>
-            <Button variant="outline" className="border-red-500 text-red-500 hover:bg-red-500 hover:text-white" onClick={handleDelete}>
+            <Button variant="outline" className="border-negativo text-negativo" onClick={handleDelete}>
               Sim, Excluir
             </Button>
           </div>

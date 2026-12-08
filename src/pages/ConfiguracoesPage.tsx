@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react';
-import { Settings, Save, Key } from 'lucide-react';
+import { Save } from 'lucide-react';
 import { db } from '@/services/database';
-import { Card, Input, Label, Button } from '@/components/ui';
+import { Input, Label, Button } from '@/components/ui';
+import { TituloPagina } from '@/components/TituloPagina';
 import { useToastStore } from '@/stores';
 
 export function ConfiguracoesPage() {
@@ -54,53 +55,38 @@ export function ConfiguracoesPage() {
   };
 
   return (
-    <div className="animate-fade-in space-y-6">
-      <div className="mb-8">
-        <h1 className="text-2xl font-bold text-primary dark:text-text-dark-primary flex items-center gap-2">
-          <Settings className="h-6 w-6" />
-          Configurações
-        </h1>
-        <p className="mt-1 text-sm text-text-secondary dark:text-text-dark-secondary">
-          Personalize as integrações e parâmetros do sistema
-        </p>
-      </div>
+    <div className="space-y-6">
+      <TituloPagina titulo="Configurações" descricao="Atualização automática de cotações." />
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <Card className="p-6">
-          <div className="flex items-center gap-2 mb-4">
-            <Key className="h-5 w-5 text-primary" />
-            <h2 className="text-lg font-semibold text-primary dark:text-text-dark-primary">
-              Integração de Mercado
-            </h2>
-          </div>
-          
+      <section className="max-w-xl border-t-2 border-tinta pt-5">
+        <h2 className="mb-3 text-xl font-bold">Cotações</h2>
+
           <div className="space-y-4">
-            <p className="text-sm text-text-secondary dark:text-text-dark-secondary">
-              Para sincronizar cotações automaticamente com o mercado financeiro, insira seu Token de API da <a href="https://brapi.dev" target="_blank" rel="noopener noreferrer" className="text-blue-500 hover:underline">Brapi.dev</a>.
+            <p className="text-sm text-ardosia">
+              Para atualizar os preços dos seus ativos, informe um token da <a href="https://brapi.dev" target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">brapi.dev</a>.
             </p>
             
             <div className="space-y-2">
-              <Label htmlFor="brapi_token">Brapi API Token</Label>
+              <Label htmlFor="brapi_token">Token da brapi.dev</Label>
               <Input
                 id="brapi_token"
                 type="password"
-                placeholder="Insira seu token (ex: xxxxxxxxxxxxxxxx)"
+                placeholder="Cole o token aqui"
                 value={brapiToken}
                 onChange={(e) => setBrapiToken(e.target.value)}
                 disabled={loading}
               />
-              <p className="text-xs text-text-secondary">
-                O token é salvo apenas localmente no seu navegador e nunca é compartilhado com nossos servidores.
+              <p className="text-sm text-ardosia">
+                O token fica salvo neste navegador e é enviado à brapi.dev a cada consulta de preço.
               </p>
             </div>
 
             <Button onClick={handleSave} disabled={loading || saving} className="mt-4">
-              <Save className="h-4 w-4 mr-2" />
+              <Save />
               {saving ? 'Salvando...' : 'Salvar'}
             </Button>
           </div>
-        </Card>
-      </div>
+      </section>
     </div>
   );
 }
