@@ -58,13 +58,8 @@ export function SimuladorComparacao() {
             const isSelected = sim.id && simulacoesSelecionadas.includes(sim.id);
             return (
               <Card 
-                key={sim.id} 
-                className={`p-4 cursor-pointer transition-all ${
-                  isSelected 
-                    ? 'ring-2 ring-primary border-primary' 
-                    : 'hover:border-primary/50 border-[var(--color-border-light)] dark:border-[var(--color-border-dark)]'
-                }`}
-                onClick={() => sim.id && toggleSimulacaoSelecionada(sim.id)}
+                key={sim.id}
+                className={`p-4 ${isSelected ? 'ring-2 ring-primary border-primary' : ''}`}
               >
                 <div className="flex justify-between items-start mb-2">
                   <h4 className="font-medium text-primary dark:text-text-dark-primary truncate" title={sim.nome}>
@@ -74,24 +69,24 @@ export function SimuladorComparacao() {
                   <div className="flex gap-1">
                     <button 
                       className="text-primary hover:text-primary-dark p-1"
-                      onClick={async (e) => {
-                        e.stopPropagation();
+                      onClick={async () => {
                         if (sim.id) {
                           const { exportSimulationToPDF } = await import('@/services/reports/pdf');
                           await exportSimulationToPDF(sim.id);
                         }
                       }}
                       title="Exportar PDF"
+                      aria-label={`Exportar ${sim.nome} em PDF`}
                     >
                       <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><path d="M12 18v-6"></path><path d="m9 15 3 3 3-3"></path></svg>
                     </button>
                     <button 
                       className="text-red-500 hover:text-red-700 p-1"
-                      onClick={(e) => {
-                        e.stopPropagation();
+                      onClick={() => {
                         if (sim.id) handleDelete(sim.id);
                       }}
                       title="Excluir simulação"
+                      aria-label={`Excluir ${sim.nome}`}
                     >
                       <Trash2 size={16} />
                     </button>
@@ -110,6 +105,16 @@ export function SimuladorComparacao() {
                     </div>
                   </div>
                 )}
+                <Button
+                  variant={isSelected ? 'default' : 'outline'}
+                  size="sm"
+                  className="mt-4 w-full"
+                  aria-pressed={Boolean(isSelected)}
+                  aria-label={`Comparar ${sim.nome}`}
+                  onClick={() => sim.id && toggleSimulacaoSelecionada(sim.id)}
+                >
+                  {isSelected ? 'Na comparação' : 'Comparar'}
+                </Button>
               </Card>
             );
           })}

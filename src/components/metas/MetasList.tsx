@@ -69,10 +69,10 @@ export function MetasList() {
                   </p>
                 </div>
                 <div className="flex gap-1">
-                  <button onClick={() => openMetaModal(meta)} className="p-1.5 text-text-secondary hover:text-primary transition-colors">
+                  <button type="button" aria-label={`Editar a meta ${meta.nome}`} onClick={() => openMetaModal(meta)} className="p-2.5 text-text-secondary hover:text-primary transition-colors">
                     <Pencil size={16} />
                   </button>
-                  <button onClick={() => meta.id && handleDelete(meta.id)} className="p-1.5 text-text-secondary hover:text-red-500 transition-colors">
+                  <button type="button" aria-label={`Excluir a meta ${meta.nome}`} onClick={() => meta.id && handleDelete(meta.id)} className="p-2.5 text-text-secondary hover:text-red-500 transition-colors">
                     <Trash2 size={16} />
                   </button>
                 </div>

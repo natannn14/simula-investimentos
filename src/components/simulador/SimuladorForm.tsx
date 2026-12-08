@@ -51,7 +51,7 @@ export function SimuladorForm() {
   return (
     <form className="space-y-6">
       <div className="space-y-4">
-        <h3 className="text-lg font-semibold text-primary dark:text-text-dark-primary">Método de Simulação</h3>
+        <h3 id="titulo-metodo" className="text-lg font-semibold text-primary dark:text-text-dark-primary">Método de Simulação</h3>
         
         <div className="space-y-2">
           <Controller
@@ -65,7 +65,7 @@ export function SimuladorForm() {
                   setMetodo(val as MetodoSimulacao);
                 }}
               >
-                <SelectTrigger id="metodo">
+                <SelectTrigger id="metodo" aria-labelledby="titulo-metodo">
                   <SelectValue placeholder="Selecione o método" />
                 </SelectTrigger>
                 <SelectContent>
