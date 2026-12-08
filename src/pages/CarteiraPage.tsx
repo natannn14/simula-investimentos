@@ -1,16 +1,15 @@
 import { usePortfolioStore } from "@/stores/portfolioStore";
 import { Button } from "@/components/ui";
-import { Plus, Target } from "lucide-react";
+import { Plus } from "lucide-react";
 import { AtivosTable } from "@/components/carteira/AtivosTable";
 import { AtivoForm } from "@/components/carteira/AtivoForm";
 import { AtivoDetalhesModal } from "@/components/carteira/AtivoDetalhesModal";
 import { CarteiraResumo } from "@/components/carteira/CarteiraResumo";
 import { CarteiraGrafico } from "@/components/carteira/CarteiraGrafico";
-import { AlocacaoModal } from "@/components/carteira/AlocacaoModal";
 import { Modal, ModalContent, ModalHeader, ModalTitle, ModalDescription } from "@/components/ui/Modal";
 
 export function CarteiraPage() {
-  const { isAtivoModalOpen, closeAtivoModal, editingAtivoId, openAtivoModal, openAlocacaoModal } = usePortfolioStore();
+  const { isAtivoModalOpen, closeAtivoModal, editingAtivoId, openAtivoModal } = usePortfolioStore();
 
   return (
     <div className="space-y-6">
@@ -33,10 +32,6 @@ export function CarteiraPage() {
             await exportPortfolioToPDF();
           }}>
             PDF
-          </Button>
-          <Button variant="outline" onClick={openAlocacaoModal}>
-            <Target className="mr-2 h-4 w-4" />
-            Metas de Alocação
           </Button>
           <Button onClick={() => openAtivoModal()}>
             <Plus className="mr-2 h-4 w-4" />
@@ -72,7 +67,6 @@ export function CarteiraPage() {
       </Modal>
 
       <AtivoDetalhesModal />
-      <AlocacaoModal />
     </div>
   );
 }

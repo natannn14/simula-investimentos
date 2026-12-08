@@ -48,7 +48,6 @@ describe('modo demonstração', () => {
       for (const campo of ['quantidade', 'precoMedio', 'precoAtual']) expect(typeof ativo[campo]).toBe('number');
     }
     for (const meta of gravado.metas) expect(typeof meta.valorAlvo).toBe('number');
-    expect(gravado.alocacaoMeta.reduce((soma, a) => soma + Number(a.percentualMeta), 0)).toBe(100);
     expect(gravado.marketData.every((ponto) => ponto.fonte === 'mock')).toBe(true);
   });
 });

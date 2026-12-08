@@ -73,7 +73,7 @@ export function RelatoriosPage() {
             Carteira e Posição Atual
           </h2>
           <p className="text-sm text-[var(--color-text-secondary)] dark:text-[var(--color-text-dark-secondary)] mb-6">
-            Exporte os dados consolidados da sua carteira, incluindo ativos atuais, alocação e histórico de aportes.
+            Exporte os dados consolidados da sua carteira, com os ativos, a divisão por classe, as metas e as simulações salvas.
           </p>
           <div className="flex flex-wrap gap-4">
             <Button

@@ -73,10 +73,4 @@ export function seedDemo(table: Table, now = new Date()) {
     { ...meta, nome: 'Entrada de um imóvel', valorAlvo: 90000, valorAtual: 11800, prazo: addMonths(now, 72).toISOString(), prioridade: 2 },
   ]);
 
-  table('alocacaoMeta').bulkAdd(
-    [
-      { classe: 'renda_fixa', percentualMeta: 50 },
-      { classe: 'renda_variavel', percentualMeta: 50 },
-    ].map((alvo, i) => ({ ...alvo, percentualAtual: 0, tolerancia: 5, prioridade: i + 1, ...carimbo })),
-  );
 }

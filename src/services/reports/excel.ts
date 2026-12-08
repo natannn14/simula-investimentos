@@ -26,22 +26,7 @@ export async function exportToExcel() {
   const wsCarteira = XLSX.utils.json_to_sheet(carteiraData);
   XLSX.utils.book_append_sheet(wb, wsCarteira, "Carteira");
 
-  // 2. Aportes (Regras)
-  const aportes = await db.aportesRegras.toArray();
-  const aportesData = aportes.map(a => ({
-    Nome: a.nome,
-    'Valor Base': a.valorBase,
-    Frequencia: a.frequencia,
-    'Dia Execução': a.diaExecucao,
-    'Crescimento Anual (%)': a.taxaCrescimento,
-    'Data Início': formatDate(a.dataInicio),
-    'Data Fim': a.dataFim ? formatDate(a.dataFim) : '-',
-    'Status': a.ativo ? 'Ativo' : 'Inativo'
-  }));
-  const wsAportes = XLSX.utils.json_to_sheet(aportesData);
-  XLSX.utils.book_append_sheet(wb, wsAportes, "Aportes");
-
-  // 3. Simulações Salvas
+  // 2. Simulações Salvas
   const simulacoes = await db.simulacoes.toArray();
   const simulacoesData = simulacoes.map(s => ({
     Nome: s.nome,
@@ -57,7 +42,7 @@ export async function exportToExcel() {
   const wsSimulacoes = XLSX.utils.json_to_sheet(simulacoesData);
   XLSX.utils.book_append_sheet(wb, wsSimulacoes, "Simulações");
 
-  // 4. Metas
+  // 3. Metas
   const metas = await db.metas.toArray();
   const metasData = metas.map(m => ({
     Nome: m.nome,
@@ -73,7 +58,7 @@ export async function exportToExcel() {
   const wsMetas = XLSX.utils.json_to_sheet(metasData);
   XLSX.utils.book_append_sheet(wb, wsMetas, "Metas");
 
-  // 5. Evolução Mensal (Tabela de evolução da última simulação ou simulação selecionada)
+  // 4. Evolução Mensal (Tabela de evolução da última simulação ou simulação selecionada)
   // Se houver pelo menos uma simulação com resultados
   if (simulacoes.length > 0) {
     const lastSim = simulacoes[simulacoes.length - 1];
