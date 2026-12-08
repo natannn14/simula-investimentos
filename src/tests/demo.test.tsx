@@ -53,6 +53,25 @@ describe('modo demonstração', () => {
   });
 });
 
+describe('parâmetros do simulador na demonstração', () => {
+  const carregarStore = async () => {
+    vi.resetModules();
+    return (await import('@/stores/simulatorStore')).useSimulatorStore;
+  };
+
+  it('o que é editado na demonstração não altera os parâmetros reais', async () => {
+    vi.spyOn(Dexie, 'delete').mockResolvedValue();
+    localStorage.clear();
+    (await carregarStore()).getState().setParametros({ aporteMensal: 300 });
+
+    await startDemo(() => {});
+    (await carregarStore()).getState().setParametros({ aporteMensal: 9999 });
+    await exitDemo(() => {});
+
+    expect((await carregarStore()).getState().parametros.aporteMensal).toBe(300);
+  });
+});
+
 describe('tela inicial', () => {
   const abrir = () => render(<MemoryRouter><DashboardPage /></MemoryRouter>);
 

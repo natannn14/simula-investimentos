@@ -8,6 +8,8 @@ import { todayISO } from '@/utils/format';
 
 export const REAL_DB_NAME = 'InvestimentosDB';
 export const DEMO_DB_NAME = 'InvestimentosDB-demo';
+export const SIMULATOR_KEY = 'simula-investimentos-simulator-store';
+export const DEMO_SIMULATOR_KEY = `${SIMULATOR_KEY}-demo`;
 const FLAG = 'simula-demo';
 
 export const isDemo = () => sessionStorage.getItem(FLAG) === '1';
@@ -19,6 +21,7 @@ const reload = () => window.location.assign('/');
 
 export async function startDemo(go: () => void = reload) {
   await Dexie.delete(DEMO_DB_NAME); // começa sempre do mesmo ponto
+  localStorage.removeItem(DEMO_SIMULATOR_KEY);
   sessionStorage.setItem(FLAG, '1');
   go();
 }
@@ -26,6 +29,7 @@ export async function startDemo(go: () => void = reload) {
 export async function exitDemo(go: () => void = reload) {
   sessionStorage.removeItem(FLAG);
   await Dexie.delete(DEMO_DB_NAME);
+  localStorage.removeItem(DEMO_SIMULATOR_KEY);
   go();
 }
 

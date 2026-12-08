@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
+import { SIMULATOR_KEY, DEMO_SIMULATOR_KEY, isDemo } from '@/services/demo';
 export type Cenario = 'pessimista' | 'medio' | 'otimista' | 'personalizado';
 export type MetodoSimulacao = 'deterministico' | 'monte_carlo';
 
@@ -123,7 +124,8 @@ export const useSimulatorStore = create<SimulatorState>()(
       clearSimulacoesSelecionadas: () => set({ simulacoesSelecionadas: [] }),
     }),
     {
-      name: 'simula-investimentos-simulator-store',
+      // A demonstração guarda os parâmetros à parte, como faz com o banco.
+      name: isDemo() ? DEMO_SIMULATOR_KEY : SIMULATOR_KEY,
       merge: (persisted, current) => {
         const salvo = (persisted ?? {}) as Partial<SimulatorState>;
         return {
