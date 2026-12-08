@@ -6,27 +6,28 @@ export function Toaster() {
   const { toasts, removeToast } = useToastStore();
 
   return (
-    <div role="status" className="fixed bottom-20 right-4 z-[100] flex w-[calc(100%-2rem)] max-w-sm flex-col gap-2 pointer-events-none md:bottom-4">
+    <div role="status" className="fixed bottom-4 right-4 z-[100] flex w-[calc(100%-2rem)] max-w-sm flex-col gap-2 pointer-events-none">
       {toasts.map((toast) => (
         <div
           key={toast.id}
+          data-saindo={toast.saindo}
           className={cn(
-            "toast pointer-events-auto relative flex w-full items-center justify-between space-x-4 overflow-hidden rounded-md border bg-card p-4 pr-10 shadow-lg",
-            toast.type === "success" && "border-green-600 text-green-700 dark:text-green-400",
-            toast.type === "error" && "border-red-600 text-destructive",
-            toast.type === "info" && "text-card-foreground"
+            "toast pointer-events-auto relative flex w-full items-center overflow-hidden rounded-[10px] border-2 bg-superficie p-4 pr-12 shadow-lg",
+            toast.type === "success" && "border-positivo",
+            toast.type === "error" && "border-negativo text-negativo",
+            toast.type === "info" && "border-contorno"
           )}
         >
           <div className="flex items-center gap-3">
-            {toast.type === 'success' && <CheckCircle2 className="h-5 w-5" />}
-            {toast.type === 'error' && <AlertCircle className="h-5 w-5" />}
-            {toast.type === 'info' && <Info className="h-5 w-5" />}
-            <p className="text-sm font-medium">{toast.message}</p>
+            {toast.type === 'success' && <CheckCircle2 aria-hidden="true" className="h-5 w-5 shrink-0 text-positivo" />}
+            {toast.type === 'error' && <AlertCircle aria-hidden="true" className="h-5 w-5 shrink-0" />}
+            {toast.type === 'info' && <Info aria-hidden="true" className="h-5 w-5 shrink-0" />}
+            <p className="text-sm font-bold">{toast.message}</p>
           </div>
           <button
             onClick={() => removeToast(toast.id)}
             aria-label="Fechar aviso"
-            className="absolute right-2 top-2 rounded-md p-1 opacity-50 transition-opacity hover:opacity-100 focus:opacity-100 focus:outline-none focus:ring-2"
+            className="absolute right-1 top-1/2 -translate-y-1/2 rounded-md p-2.5 text-tinta hover:bg-realce"
           >
             <X className="h-4 w-4" />
           </button>

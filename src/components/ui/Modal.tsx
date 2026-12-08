@@ -19,7 +19,7 @@ const ModalOverlay = React.forwardRef<
   <DialogPrimitive.Overlay
     ref={ref}
     className={cn(
-      "fixed inset-0 z-50 bg-black/60 animate-overlay-in",
+      "fixed inset-0 z-50 bg-black/60 data-[state=open]:animate-overlay-in data-[state=closed]:animate-overlay-out",
       className
     )}
     {...props}
@@ -36,13 +36,13 @@ const ModalContent = React.forwardRef<
     <DialogPrimitive.Content
       ref={ref}
       className={cn(
-        "fixed left-[50%] top-[50%] z-50 grid max-h-[90vh] w-[calc(100%-2rem)] max-w-lg translate-x-[-50%] translate-y-[-50%] gap-4 overflow-y-auto rounded-lg border bg-card p-4 shadow-lg animate-pop-in sm:p-6",
+        "fixed left-[50%] top-[50%] z-50 grid max-h-[90vh] w-[calc(100%-2rem)] max-w-lg translate-x-[-50%] translate-y-[-50%] gap-4 overflow-y-auto rounded-[10px] border-2 border-contorno bg-superficie p-4 shadow-lg data-[state=open]:animate-pop-in data-[state=closed]:animate-pop-out sm:p-6",
         className
       )}
       {...props}
     >
       {children}
-      <DialogPrimitive.Close className="absolute right-4 top-4 rounded-sm opacity-70 ring-offset-[var(--color-surface-light)] dark:ring-offset-[var(--color-surface-dark)] transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)] dark:focus:ring-[var(--color-primary-light)] focus:ring-offset-2 disabled:pointer-events-none data-[state=open]:bg-[var(--color-surface-light)] dark:data-[state=open]:bg-[var(--color-surface-dark)] data-[state=open]:text-[var(--color-text-secondary)] dark:data-[state=open]:text-[var(--color-text-dark-secondary)]">
+      <DialogPrimitive.Close className="absolute right-2 top-2 rounded-md p-2.5 hover:bg-realce">
         <X className="h-4 w-4" />
         <span className="sr-only">Fechar</span>
       </DialogPrimitive.Close>
@@ -86,7 +86,7 @@ const ModalTitle = React.forwardRef<
   <DialogPrimitive.Title
     ref={ref}
     className={cn(
-      "text-lg font-semibold leading-none tracking-tight",
+      "pr-8 font-titulo text-xl font-bold leading-tight",
       className
     )}
     {...props}
@@ -100,7 +100,7 @@ const ModalDescription = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <DialogPrimitive.Description
     ref={ref}
-    className={cn("text-sm text-[var(--color-text-secondary)] dark:text-[var(--color-text-dark-secondary)]", className)}
+    className={cn("text-sm text-ardosia", className)}
     {...props}
   />
 ))

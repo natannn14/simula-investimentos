@@ -1,153 +1,154 @@
 @import "tailwindcss";
 
-/* Ativa dark mode por classe .dark no <html>, não por prefers-color-scheme */
+/* Tema escuro por classe .dark no <html>, não por prefers-color-scheme */
 @custom-variant dark (&:where(.dark, .dark *));
 
-@theme {
-  --color-primary: #0A2540;
-  --color-primary-light: #1a3a5c;
-  --color-primary-dark: #061a2e;
-  --color-secondary: #007A4D;
-  --color-secondary-light: #00c97f;
-  --color-secondary-dark: #008a58;
-  --color-accent: #FF8C42;
-  --color-accent-light: #ffa366;
-  --color-accent-dark: #e67a33;
-  --color-surface-light: #F5F7FA;
-  --color-surface-dark: #1A202C;
-  --color-text-primary: #2D3748;
-  --color-text-secondary: #55627A;
-  --color-text-dark-primary: #E2E8F0;
-  --color-text-dark-secondary: #A0AEC0;
-  --color-border-light: #E2E8F0;
-  --color-border-dark: #2D3748;
-  --color-card-light: #FFFFFF;
-  --color-card-dark: #2D3748;
-  --color-sidebar-light: #FFFFFF;
-  --color-sidebar-dark: #0A2540;
-
-  --color-card: #FFFFFF;
-  --color-card-foreground: #2D3748;
-  --color-popover: #FFFFFF;
-  --color-popover-foreground: #2D3748;
-  --color-muted: #EDF1F7;
-  --color-muted-foreground: #5A667A;
-  --color-destructive: #C53030;
-
-  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
-
-  --radius-sm: 0.375rem;
-  --radius-md: 0.5rem;
-  --radius-lg: 0.75rem;
-  --radius-xl: 1rem;
-
-  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
-  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
-  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
-
-  --animate-fade-in: fade-in 0.3s ease-out;
-  --animate-overlay-in: fade-in 150ms ease-out;
-  --animate-pop-in: pop-in 180ms cubic-bezier(0.23, 1, 0.32, 1);
+/* Fontes guardadas no projeto (licença OFL em public/fonts) */
+@font-face {
+  font-family: "Atkinson Hyperlegible";
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/atkinson-hyperlegible-400-latin.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Atkinson Hyperlegible";
+  font-weight: 700;
+  font-display: swap;
+  src: url("/fonts/atkinson-hyperlegible-700-latin.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Bricolage Grotesque";
+  font-weight: 500 700;
+  font-display: swap;
+  src: url("/fonts/bricolage-grotesque-latin.woff2") format("woff2");
 }
 
-@keyframes fade-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-
-@keyframes pop-in {
-  from { opacity: 0; scale: 0.97; }
-}
-
-/* Entrada dos avisos; usa transição para não reiniciar quando chegam vários. */
-.toast {
-  transition: opacity 200ms ease-out, translate 200ms cubic-bezier(0.23, 1, 0.32, 1);
-}
-@starting-style {
-  .toast { opacity: 0; translate: 0 0.5rem; }
-}
-
-/* Movimento reduzido: mantém o aparecer e remove o deslocamento. */
-@media (prefers-reduced-motion: reduce) {
-  .animate-pop-in { animation: fade-in 150ms ease-out; }
-  .toast { transition: opacity 200ms ease-out; translate: none; }
-}
-
-/* Base styles */
-html {
-  font-family: var(--font-sans);
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
-
-body {
-  margin: 0;
-  background-color: var(--color-surface-light);
-  color: var(--color-text-primary);
-}
-
-/* Dark mode */
-.dark body,
-body.dark {
-  background-color: var(--color-surface-dark);
-  color: var(--color-text-dark-primary);
+/*
+ * A cor diz de onde vem o dinheiro: cobalto é o que a pessoa guardou,
+ * gema é o rendimento. Os valores trocam sozinhos no tema escuro.
+ */
+:root {
+  --papel: #f7f8fc;
+  --superficie: #ffffff;
+  --realce: #ebeef7;
+  --tinta: #14213d;
+  --ardosia: #4a5578;
+  --nevoa: #dce1ef;
+  --contorno: #7b85a8;
+  --cobalto: #2f4bd8;
+  --cobalto-texto: #2f4bd8;
+  --gema: #f2b705;
+  --gema-borda: #8a6700;
+  --positivo: #0d6b45;
+  --negativo: #b3261e;
 }
 
 html.dark {
   color-scheme: dark;
+  --papel: #10182b;
+  --superficie: #18223a;
+  --realce: #232f4d;
+  --tinta: #e8ecf8;
+  --ardosia: #aeb8d6;
+  --nevoa: #2e3a5c;
+  --contorno: #7280ab;
+  --cobalto: #4560e6;
+  --cobalto-texto: #a3b4ff;
+  --gema: #f2b705;
+  --gema-borda: #f2b705;
+  --positivo: #6fdcab;
+  --negativo: #ff9d94;
 }
 
-:root {
-  --color-chart-primary: #0A2540;
+@theme inline {
+  --color-papel: var(--papel);
+  --color-superficie: var(--superficie);
+  --color-realce: var(--realce);
+  --color-tinta: var(--tinta);
+  --color-ardosia: var(--ardosia);
+  --color-nevoa: var(--nevoa);
+  --color-contorno: var(--contorno);
+  --color-cobalto: var(--cobalto);
+  --color-cobalto-texto: var(--cobalto-texto);
+  --color-gema: var(--gema);
+  --color-positivo: var(--positivo);
+  --color-negativo: var(--negativo);
+
+  --font-sans: "Atkinson Hyperlegible", ui-sans-serif, system-ui, sans-serif;
+  --font-titulo: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
 }
 
-html.dark {
-  --color-card: #222B3A;
-  --color-card-foreground: #E2E8F0;
-  --color-popover: #2D3748;
-  --color-popover-foreground: #E2E8F0;
-  --color-muted: #2D3748;
-  --color-muted-foreground: #A0AEC0;
-  --color-destructive: #FC8181;
-  --color-chart-primary: #7DB3E8;
+@theme {
+  --ease-saida: cubic-bezier(0.23, 1, 0.32, 1);
+  --animate-overlay-in: fade-in 150ms ease-out;
+  --animate-overlay-out: fade-out 120ms ease-out forwards;
+  --animate-pop-in: pop-in 180ms cubic-bezier(0.23, 1, 0.32, 1);
+  --animate-pop-out: pop-out 120ms cubic-bezier(0.23, 1, 0.32, 1) forwards;
+
+  @keyframes fade-in {
+    from { opacity: 0; }
+  }
+  @keyframes fade-out {
+    to { opacity: 0; }
+  }
+  @keyframes pop-in {
+    from { opacity: 0; scale: 0.97; }
+  }
+  @keyframes pop-out {
+    to { opacity: 0; scale: 0.97; }
+  }
 }
 
-/* No Tailwind 4 a borda sem cor usa a cor do texto. */
+/* Avisos: transição, para não reiniciar quando chegam vários. */
+.toast {
+  transition: opacity 160ms var(--ease-saida), translate 160ms var(--ease-saida);
+}
+@starting-style {
+  .toast { opacity: 0; translate: 0 0.5rem; }
+}
+.toast[data-saindo="true"] {
+  opacity: 0;
+  translate: 0 0.5rem;
+}
+
+/* Movimento reduzido: mantém o aparecer e sumir, sem deslocamento. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --animate-pop-in: fade-in 150ms ease-out;
+    --animate-pop-out: fade-out 120ms ease-out forwards;
+  }
+  .toast, .toast[data-saindo="true"] { translate: none; transition-property: opacity; }
+  @starting-style {
+    .toast { translate: none; }
+  }
+}
+
 @layer base {
   *, ::before, ::after {
-    border-color: var(--color-border-light);
+    border-color: var(--nevoa);
   }
-  .dark *, .dark ::before, .dark ::after {
-    border-color: #3C475C;
+  html {
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
   }
-}
-
-html.dark body {
-  background-color: var(--color-surface-dark);
-  color: var(--color-text-dark-primary);
-}
-
-/* Scrollbar styling */
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
-
-::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-::-webkit-scrollbar-thumb {
-  background: var(--color-text-secondary);
-  border-radius: 3px;
-}
-
-.dark ::-webkit-scrollbar-thumb {
-  background: var(--color-text-dark-secondary);
-}
-
-/* Selection */
-::selection {
-  background-color: var(--color-secondary);
-  color: white;
+  body {
+    margin: 0;
+    background-color: var(--papel);
+    color: var(--tinta);
+  }
+  h1, h2, h3 {
+    font-family: var(--font-titulo);
+    text-wrap: balance;
+  }
+  :focus-visible {
+    outline: 3px solid var(--cobalto-texto);
+    outline-offset: 2px;
+  }
+  table {
+    font-variant-numeric: tabular-nums;
+  }
+  ::selection {
+    background-color: var(--gema);
+    color: #14213d;
+  }
 }

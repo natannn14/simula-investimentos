@@ -4,18 +4,14 @@ import type { ThemeMode } from '@/types';
 
 interface ThemeState {
   mode: ThemeMode;
-  sidebarCollapsed: boolean;
   toggleMode: () => void;
   setMode: (mode: ThemeMode) => void;
-  toggleSidebar: () => void;
-  setSidebarCollapsed: (collapsed: boolean) => void;
 }
 
 export const useThemeStore = create<ThemeState>()(
   persist(
     (set) => ({
       mode: 'light',
-      sidebarCollapsed: false,
       toggleMode: () =>
         set((state) => {
           const newMode = state.mode === 'light' ? 'dark' : 'light';
@@ -26,10 +22,6 @@ export const useThemeStore = create<ThemeState>()(
         applyThemeToDOM(mode);
         set({ mode });
       },
-      toggleSidebar: () =>
-        set((state) => ({ sidebarCollapsed: !state.sidebarCollapsed })),
-      setSidebarCollapsed: (collapsed: boolean) =>
-        set({ sidebarCollapsed: collapsed }),
     }),
     {
       name: 'investimentos-theme',

@@ -6,6 +6,7 @@ export interface ToastMessage {
   id: string;
   type: ToastType;
   message: string;
+  saindo?: boolean;
 }
 
 interface ToastState {
@@ -17,42 +18,25 @@ interface ToastState {
   showError: (action: string, reason: string) => void;
 }
 
-export const useToastStore = create<ToastState>((set) => ({
-  toasts: [],
-  
-  addToast: (message: string, type: ToastType = 'info') => {
+const SAIDA_MS = 160;
+
+export const useToastStore = create<ToastState>((set) => {
+  // Marca o aviso como "saindo" para a transição acontecer e depois o remove.
+  const removeToast = (id: string) => {
+    set((state) => ({ toasts: state.toasts.map((t) => (t.id === id ? { ...t, saindo: true } : t)) }));
+    setTimeout(() => set((state) => ({ toasts: state.toasts.filter((t) => t.id !== id) })), SAIDA_MS);
+  };
+
+  const mostrar = (message: string, type: ToastType, duracao: number) => {
     const id = Math.random().toString(36).substring(2, 9);
-    set((state) => ({
-      toasts: [...state.toasts, { id, type, message }]
-    }));
-    
-    // Auto remove after 5 seconds
-    setTimeout(() => {
-      set((state) => ({
-        toasts: state.toasts.filter((t) => t.id !== id)
-      }));
-    }, 5000);
-  },
-  
-  removeToast: (id: string) => 
-    set((state) => ({
-      toasts: state.toasts.filter((t) => t.id !== id)
-    })),
-    
-  showError: (_action: string, reason: string) => {
-    const message = `${reason}. Tente novamente.`;
-    set((state) => {
-      const id = Math.random().toString(36).substring(2, 9);
-      // Auto remove error after 6 seconds
-      setTimeout(() => {
-        set((s) => ({
-          toasts: s.toasts.filter((t) => t.id !== id)
-        }));
-      }, 6000);
-      
-      return {
-        toasts: [...state.toasts, { id, type: 'error', message }]
-      };
-    });
-  }
-}));
+    set((state) => ({ toasts: [...state.toasts, { id, type, message }] }));
+    setTimeout(() => removeToast(id), duracao);
+  };
+
+  return {
+    toasts: [],
+    addToast: (message, type = 'info') => mostrar(message, type, 5000),
+    removeToast,
+    showError: (_action, reason) => mostrar(`${reason}. Tente novamente.`, 'error', 6000),
+  };
+});
