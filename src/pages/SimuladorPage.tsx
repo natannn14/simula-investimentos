@@ -149,7 +149,7 @@ export function SimuladorPage() {
             </Card>
           </div>
           
-          <div className="lg:col-span-2 space-y-6">
+          <div className="min-w-0 lg:col-span-2 space-y-6">
             <Card className="p-6">
               <h3 className="text-lg font-semibold text-primary dark:text-text-dark-primary mb-4">
                 Evolução Patrimonial

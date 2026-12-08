@@ -207,7 +207,7 @@ export function AtivoDetalhesModal() {
                       <Tooltip
                         formatter={(value: any) => formatCurrency(Number(value), ativo.moeda)}
                         contentStyle={{ 
-                          backgroundColor: 'var(--color-card-light)',
+                          backgroundColor: 'var(--color-card)',
                           borderColor: 'var(--color-border-light)',
                           borderRadius: '8px',
                           fontSize: '12px'
@@ -218,7 +218,7 @@ export function AtivoDetalhesModal() {
                       <Line 
                         type="monotone" 
                         dataKey="Preço" 
-                        stroke="var(--color-primary)" 
+                        stroke="var(--color-chart-primary)" 
                         strokeWidth={2} 
                         dot={false}
                         isAnimationActive={false}

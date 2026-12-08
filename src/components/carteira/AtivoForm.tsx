@@ -128,7 +128,7 @@ export function AtivoForm() {
       <Label>{text}</Label>
       <Tooltip>
         <TooltipTrigger type="button" tabIndex={-1} onClick={(e) => e.preventDefault()}>
-          <HelpCircle className="h-4 w-4 text-[var(--color-text-secondary)] dark:text-[var(--color-text-dark-secondary)] hover:text-[var(--color-text-primary)] dark:text-[var(--color-text-dark-primary)] transition-colors" />
+          <HelpCircle className="h-4 w-4 text-[var(--color-text-secondary)] dark:text-[var(--color-text-dark-secondary)] hover:text-[var(--color-text-primary)] dark:hover:text-[var(--color-text-dark-primary)] transition-colors" />
         </TooltipTrigger>
         <TooltipContent side="top">
           <p className="max-w-[200px] text-center">{tooltip}</p>
@@ -140,7 +140,7 @@ export function AtivoForm() {
   return (
     <TooltipProvider delayDuration={100}>
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="space-y-1">
             <Label>Ticker</Label>
             <Input {...register("ticker")} placeholder="PETR4" />
@@ -153,7 +153,7 @@ export function AtivoForm() {
           </div>
         </div>
 
-        <div className="grid grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div className="space-y-1">
             <Label>Tipo</Label>
             <Controller
@@ -217,7 +217,7 @@ export function AtivoForm() {
           </div>
         </div>
 
-        <div className="grid grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div className="space-y-1">
             <Label>Quantidade</Label>
             <Input type="number" step="0.0001" {...register("quantidade")} />
@@ -231,12 +231,12 @@ export function AtivoForm() {
           <div className="space-y-1">
             <Label>Preço Atual</Label>
             <Input type="number" step="0.01" {...register("precoAtual")} />
-            <p className="text-[10px] text-[var(--color-text-secondary)] dark:text-[var(--color-text-dark-secondary)] leading-tight mt-1">Este valor não é atualizado automaticamente nesta fase. Mantenha-o manual.</p>
+            <p className="text-[10px] text-[var(--color-text-secondary)] dark:text-[var(--color-text-dark-secondary)] leading-tight mt-1">Não é atualizado sozinho. Edite aqui ou use Sincronizar Cotações.</p>
             {errors.precoAtual && <span className="text-xs text-red-500">{errors.precoAtual.message}</span>}
           </div>
         </div>
 
-        <div className="grid grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div className="space-y-1">
             <Label>Data da Compra</Label>
             <Input type="date" {...register("dataCompra")} />
@@ -257,7 +257,7 @@ export function AtivoForm() {
         {isRendaFixa && (
           <div className="rounded-md border border-[var(--color-border-light)] dark:border-[var(--color-border-dark)] p-4 space-y-4 bg-muted/20">
             <h4 className="text-sm font-semibold">Parâmetros de Renda Fixa</h4>
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-1">
                 <Label>Tipo de Rentabilidade</Label>
                 <Controller

@@ -79,7 +79,7 @@ export function SimuladorResultados({ resultado }: SimuladorResultadosProps) {
             {foraDoCalculo} ativo(s) em outra moeda ficaram de fora: o app não converte câmbio.
           </p>
         )}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <Card className="p-4 bg-primary/5 dark:bg-primary-light/5 border-primary/20">
             <p className="text-sm font-medium text-text-secondary dark:text-text-dark-secondary">
               Patrimônio Mediano (P50)
@@ -210,7 +210,7 @@ export function SimuladorResultados({ resultado }: SimuladorResultadosProps) {
 
   return (
     <div className="space-y-6">
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <Card className="p-4 bg-primary/5 dark:bg-primary-light/5 border-primary/20">
           <p className="text-sm font-medium text-text-secondary dark:text-text-dark-secondary">
             Patrimônio Final (Nominal)

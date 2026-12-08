@@ -81,7 +81,7 @@ export function SimuladorGrafico({ resultado }: SimuladorGraficoProps) {
             <Tooltip
               formatter={(value: any) => formatCurrency(Number(value))}
               contentStyle={{ 
-                backgroundColor: 'var(--color-card-light)',
+                backgroundColor: 'var(--color-card)',
                 borderColor: 'var(--color-border-light)',
                 borderRadius: '8px'
               }}
@@ -94,14 +94,14 @@ export function SimuladorGrafico({ resultado }: SimuladorGraficoProps) {
               type="monotone"
               dataKey="Banda (P5-P95)"
               stroke="none"
-              fill="var(--color-primary)"
+              fill="var(--color-chart-primary)"
               fillOpacity={0.15}
               activeDot={false}
             />
             <Line
               type="monotone"
               dataKey="Mediana (P50)"
-              stroke="var(--color-primary)"
+              stroke="var(--color-chart-primary)"
               strokeWidth={3}
               dot={false}
               activeDot={{ r: 6 }}
@@ -138,7 +138,7 @@ export function SimuladorGrafico({ resultado }: SimuladorGraficoProps) {
             <Tooltip
               formatter={(value: any) => formatCurrency(Number(value))}
               contentStyle={{ 
-                backgroundColor: 'var(--color-card-light)',
+                backgroundColor: 'var(--color-card)',
                 borderColor: 'var(--color-border-light)',
                 borderRadius: '8px'
               }}
@@ -150,7 +150,7 @@ export function SimuladorGrafico({ resultado }: SimuladorGraficoProps) {
             <Line
               type="monotone"
               dataKey="Patrimônio Nominal"
-              stroke="var(--color-primary)"
+              stroke="var(--color-chart-primary)"
               strokeWidth={3}
               dot={false}
               activeDot={{ r: 6 }}

@@ -92,7 +92,7 @@ export function CarteiraResumo() {
           className="bg-amber-100 text-amber-800 hover:bg-amber-200 border-amber-300 dark:bg-amber-900/30 dark:text-amber-300 dark:border-amber-800 dark:hover:bg-amber-900/50"
         >
           {generating ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <DatabaseZap className="w-4 h-4 mr-2" />}
-          [MOCK / DADOS FICTÍCIOS] Gerar Histórico
+          Gerar histórico fictício
         </Button>
       </div>
       <div className="grid gap-4 md:grid-cols-3">

@@ -85,7 +85,7 @@ export function MetasList() {
                     <span className="font-medium text-primary dark:text-text-dark-primary">{formatPercent(progressPercent / 100)}</span>
                   </div>
                   <div className="w-full bg-slate-200 dark:bg-slate-700 rounded-full h-2">
-                    <div className="bg-primary h-2 rounded-full" style={{ width: `${Math.min(100, progressPercent)}%` }} />
+                    <div className="bg-secondary h-2 rounded-full" style={{ width: `${Math.min(100, progressPercent)}%` }} />
                   </div>
                 </div>
                 
