@@ -3,84 +3,68 @@ import type { MarketData } from '@/types';
 
 const BRAPI_BASE_URL = 'https://brapi.dev/api';
 
-interface BrapiHistoricalData {
-  date: number; // Unix timestamp in seconds
-  close: number;
-}
-
 interface BrapiResult {
   symbol: string;
-  regularMarketPrice: number;
-  historicalDataPrice?: BrapiHistoricalData[];
+  currency?: string;
+  regularMarketPrice?: number;
+  historicalDataPrice?: { date: number; close: number | null }[]; // date em segundos
 }
 
-interface BrapiResponse {
-  results?: BrapiResult[];
-  error?: string;
-  message?: string;
-}
+export type SyncResult = { ok: true } | { ok: false; motivo: string };
 
-export async function syncAssetMarketData(ticker: string, token: string): Promise<boolean> {
+const falha = (motivo: string): SyncResult => ({ ok: false, motivo });
+
+const MOTIVOS: Record<number, string> = {
+  401: 'token recusado pela brapi',
+  403: 'token recusado pela brapi',
+  404: 'código não encontrado na brapi',
+  429: 'limite de consultas da brapi atingido',
+};
+
+const precoValido = (valor: unknown): valor is number => typeof valor === 'number' && valor > 0;
+
+export async function syncAssetMarketData(ticker: string, token: string): Promise<SyncResult> {
+  const url = `${BRAPI_BASE_URL}/quote/${encodeURIComponent(ticker)}?range=5y&interval=1mo&token=${encodeURIComponent(token)}`;
+
+  let result: BrapiResult | undefined;
   try {
-    const url = `${BRAPI_BASE_URL}/quote/${ticker}?range=5y&interval=1mo&token=${token}`;
-    const response = await fetch(url);
-    
-    if (!response.ok) {
-      console.error(`Brapi error for ${ticker}: ${response.statusText}`);
-      return false;
-    }
+    const response = await fetch(url, { signal: AbortSignal.timeout(15000) });
+    if (!response.ok) return falha(MOTIVOS[response.status] ?? 'a brapi respondeu com erro');
+    result = (await response.json()).results?.[0];
+  } catch {
+    return falha('sem resposta da brapi');
+  }
 
-    const data: BrapiResponse = await response.json();
-    
-    if (data.error || !data.results || data.results.length === 0) {
-      console.error(`Brapi API error for ${ticker}: ${data.message || data.error}`);
-      return false;
-    }
+  const precoAtual = result?.regularMarketPrice;
+  if (!result || !precoValido(precoAtual)) return falha('a brapi não devolveu preço');
 
-    const result = data.results[0];
-    const currentPrice = result.regularMarketPrice;
+  const updatedAt = new Date().toISOString();
+  const pontos = (result.historicalDataPrice ?? []).filter((p): p is { date: number; close: number } => precoValido(p.close));
+  const historico: MarketData[] = pontos.map((ponto, i) => ({
+    ticker,
+    data: new Date(ponto.date * 1000).toISOString(),
+    preco: ponto.close,
+    variacao: i === 0 ? 0 : ponto.close / pontos[i - 1].close - 1,
+    fonte: 'api',
+    updatedAt,
+  }));
 
-    // 1. Atualizar o preço atual na tabela de ativos
-    const ativo = await db.ativos.where('ticker').equals(ticker).first();
-    if (ativo) {
-      await db.ativos.update(ativo.id!, {
-        precoAtual: currentPrice,
-        updatedAt: new Date().toISOString()
-      });
-    }
+  try {
+    const mesmoTicker = await db.ativos.where('ticker').equals(ticker).toArray();
+    const ativos = mesmoTicker.filter((a) => a.moeda === (result.currency ?? 'BRL'));
+    if (ativos.length === 0) return falha('a cotação veio em outra moeda');
 
-    // 2. Inserir histórico
-    if (result.historicalDataPrice && result.historicalDataPrice.length > 0) {
-      // Limpar histórico antigo da API para esse ticker (opcional, ou apenas dar upsert)
-      const existingHistory = await db.marketData.where('ticker').equals(ticker).toArray();
-      const apiIdsToDelete = existingHistory.filter(md => md.fonte === 'api').map(md => md.id!);
-      if (apiIdsToDelete.length > 0) {
-        await db.marketData.bulkDelete(apiIdsToDelete);
-      }
-
-      const historicalEntries: MarketData[] = result.historicalDataPrice.map((item, index, arr) => {
-        const data = new Date(item.date * 1000).toISOString();
-        let variacao = 0;
-        if (index > 0) {
-          variacao = (item.close / arr[index - 1].close) - 1;
-        }
-
-        return {
-          ticker,
-          data,
-          preco: item.close,
-          variacao,
-          fonte: 'api',
-          updatedAt: new Date().toISOString()
-        };
-      });
-
-      await db.marketData.bulkAdd(historicalEntries);
-    }
-
-    return true;
+    // Tudo ou nada: o histórico antigo só sai se o novo entrar.
+    await db.transaction('rw', db.ativos, db.marketData, async () => {
+      for (const ativo of ativos) await db.ativos.update(ativo.id!, { precoAtual, updatedAt });
+      if (historico.length === 0) return;
+      const antigos = await db.marketData.where('ticker').equals(ticker).toArray();
+      await db.marketData.bulkDelete(antigos.filter((md) => md.fonte === 'api').map((md) => md.id!));
+      await db.marketData.bulkAdd(historico);
+    });
+    return { ok: true };
   } catch (error) {
-    console.error(`Falha ao sincronizar dados de ${ticker}`, error);
-    return false;
+    console.error(`Falha ao gravar a cotação de ${ticker}`, error);
+    return falha('não foi possível gravar no navegador');
   }
 }

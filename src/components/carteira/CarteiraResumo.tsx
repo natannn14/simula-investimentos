@@ -4,6 +4,7 @@ import { db } from "@/services/database";
 import { Card, CardContent, CardHeader, CardTitle, Button } from "@/components/ui";
 import { formatCurrency, formatPercent } from "@/utils/format";
 import { generateMockMarketData } from "@/domain/finance/statistics";
+import { isDemo } from "@/services/demo";
 import { totalsByCurrency } from "@/domain/portfolio";
 import { useToastStore } from "@/stores";
 import { DatabaseZap, Loader2 } from "lucide-react";
@@ -25,7 +26,7 @@ export function CarteiraResumo() {
     try {
       setGenerating(true);
       await generateMockMarketData();
-      addToast('MOCK / DADOS FICTÍCIOS gerados com sucesso!', 'success');
+      addToast('Histórico fictício gerado.', 'success');
     } catch (e) {
       console.error(e);
       addToast('Erro ao gerar dados fictícios', 'error');
@@ -39,31 +40,28 @@ export function CarteiraResumo() {
       setSyncing(true);
       const config = await db.configuracoes.where('chave').equals('brapi_token').first();
       if (!config || !config.valor) {
-        addToast('Token da Brapi não configurado. Acesse Configurações.', 'error');
+        addToast('Informe o token da brapi em Configurações para sincronizar.', 'error');
         return;
       }
 
       const { syncAssetMarketData } = await import('@/services/marketDataApi');
-      const ativosAtivos = ativos.filter(a => a.ativo);
-      
-      let successCount = 0;
-      let failCount = 0;
-
-      for (const ativo of ativosAtivos) {
-        // Skip renda fixa
-        if (ativo.classe === 'renda_fixa') continue;
-        
-        const success = await syncAssetMarketData(ativo.ticker, config.valor);
-        if (success) successCount++;
-        else failCount++;
+      // Renda fixa não tem cotação na brapi; cada código é consultado uma vez.
+      const tickers = [...new Set(ativosFiltrados.filter(a => a.classe !== 'renda_fixa').map(a => a.ticker))];
+      if (tickers.length === 0) {
+        addToast('Não há ativos com cotação para sincronizar.', 'info');
+        return;
       }
 
-      if (successCount > 0) {
-        addToast(`Sincronizado ${successCount} ativos com sucesso.`, 'success');
+      let atualizados = 0;
+      const falhas: string[] = [];
+      for (const ticker of tickers) {
+        const resultado = await syncAssetMarketData(ticker, config.valor);
+        if (resultado.ok) atualizados++;
+        else falhas.push(`${ticker} (${resultado.motivo})`);
       }
-      if (failCount > 0) {
-        addToast(`Falha ao sincronizar ${failCount} ativos.`, 'error');
-      }
+
+      if (atualizados > 0) addToast(`Cotações atualizadas: ${atualizados}.`, 'success');
+      if (falhas.length > 0) addToast(`Não atualizados: ${falhas.join(', ')}.`, 'error');
     } catch (e) {
       console.error(e);
       addToast('Erro ao sincronizar com o mercado', 'error');
@@ -84,6 +82,7 @@ export function CarteiraResumo() {
           {syncing ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <DatabaseZap className="w-4 h-4 mr-2" />}
           Sincronizar Cotações
         </Button>
+        {isDemo() && (
         <Button 
           variant="outline" 
           size="sm" 
@@ -94,6 +93,7 @@ export function CarteiraResumo() {
           {generating ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <DatabaseZap className="w-4 h-4 mr-2" />}
           Gerar histórico fictício
         </Button>
+        )}
       </div>
       <div className="grid gap-4 md:grid-cols-3">
         <Card>
