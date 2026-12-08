@@ -98,7 +98,7 @@ export function MetaForm() {
 
   return (
     <Modal open={isMetaModalOpen} onOpenChange={closeMetaModal}>
-      <ModalContent className="sm:max-w-[500px] bg-card-light dark:bg-card-dark">
+      <ModalContent className="sm:max-w-[500px] bg-superficie">
         <ModalHeader>
           <ModalTitle>{editingMeta ? 'Editar Meta' : 'Nova Meta'}</ModalTitle>
           <ModalDescription>
@@ -110,39 +110,39 @@ export function MetaForm() {
           <div className="space-y-2">
             <Label htmlFor="nome">Nome da Meta</Label>
             <Input id="nome" placeholder="Ex: Aposentadoria, Casa Própria" {...register('nome')} />
-            {errors.nome && <p className="text-xs text-red-500">{errors.nome.message}</p>}
+            {errors.nome && <p className="text-xs text-negativo">{errors.nome.message}</p>}
           </div>
 
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
               <Label htmlFor="valorAlvo">Valor Alvo (R$)</Label>
               <Input id="valorAlvo" type="number" step="0.01" {...register('valorAlvo', { valueAsNumber: true })} />
-              {errors.valorAlvo && <p className="text-xs text-red-500">{errors.valorAlvo.message}</p>}
+              {errors.valorAlvo && <p className="text-xs text-negativo">{errors.valorAlvo.message}</p>}
             </div>
             
             <div className="space-y-2">
               <Label htmlFor="valorAtual">Capital Atual (R$)</Label>
               <Input id="valorAtual" type="number" step="0.01" {...register('valorAtual', { valueAsNumber: true })} />
-              {errors.valorAtual && <p className="text-xs text-red-500">{errors.valorAtual.message}</p>}
+              {errors.valorAtual && <p className="text-xs text-negativo">{errors.valorAtual.message}</p>}
             </div>
           </div>
 
           <div className="space-y-2">
             <Label htmlFor="prazoMeses">Prazo (Meses)</Label>
             <Input id="prazoMeses" type="number" {...register('prazoMeses', { valueAsNumber: true })} />
-            {errors.prazoMeses && <p className="text-xs text-red-500">{errors.prazoMeses.message}</p>}
+            {errors.prazoMeses && <p className="text-xs text-negativo">{errors.prazoMeses.message}</p>}
           </div>
 
-          <div className="grid grid-cols-2 gap-4 pt-2 border-t border-[var(--color-border-light)] dark:border-[var(--color-border-dark)]">
+          <div className="grid grid-cols-2 gap-4 pt-2 border-t border-nevoa">
             <div className="space-y-2">
               <Label htmlFor="taxaRetornoAnual">Premissa: Retorno (% a.a.)</Label>
               <Input id="taxaRetornoAnual" type="number" step="0.1" {...register('taxaRetornoAnual', { valueAsNumber: true })} />
-              {errors.taxaRetornoAnual && <p className="text-xs text-red-500">{errors.taxaRetornoAnual.message}</p>}
+              {errors.taxaRetornoAnual && <p className="text-xs text-negativo">{errors.taxaRetornoAnual.message}</p>}
             </div>
             <div className="space-y-2">
               <Label htmlFor="taxaInflacaoAnual">Premissa: Inflação (% a.a.)</Label>
               <Input id="taxaInflacaoAnual" type="number" step="0.1" {...register('taxaInflacaoAnual', { valueAsNumber: true })} />
-              {errors.taxaInflacaoAnual && <p className="text-xs text-red-500">{errors.taxaInflacaoAnual.message}</p>}
+              {errors.taxaInflacaoAnual && <p className="text-xs text-negativo">{errors.taxaInflacaoAnual.message}</p>}
             </div>
           </div>
 

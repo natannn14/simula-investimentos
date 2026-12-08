@@ -32,7 +32,14 @@ export function AtivosTable() {
   const [deleteId, setDeleteId] = useState<number | null>(null);
 
   if (!ativos) return <div className="p-4 text-center">Carregando carteira...</div>;
-  if (ativos.length === 0) return <div className="p-4 text-center">Nenhum ativo cadastrado.</div>;
+  if (ativos.length === 0) {
+    return (
+      <div className="space-y-3 rounded-[10px] border-2 border-dashed p-6">
+        <p className="font-bold">Nenhum ativo cadastrado.</p>
+        <Button onClick={() => openAtivoModal()}>Adicionar o primeiro ativo</Button>
+      </div>
+    );
+  }
 
   const totalPorMoeda = new Map(totalsByCurrency(ativos).map((t) => [t.moeda, t.atual]));
 
@@ -58,7 +65,7 @@ export function AtivosTable() {
   };
 
   return (
-    <div className="rounded-md border bg-card">
+    <div className="min-w-0 border-y-2 border-tinta">
       <Table>
         <TableHeader>
           <TableRow>
@@ -95,6 +102,7 @@ export function AtivosTable() {
                       size="icon"
                       onClick={() => openDetalhesModal(ativo.id!)}
                       title="Ver Detalhes"
+                      aria-label={`Ver detalhes de ${ativo.ticker}`}
                     >
                       <Eye className="h-4 w-4" />
                     </Button>
@@ -103,6 +111,7 @@ export function AtivosTable() {
                       size="icon"
                       onClick={() => openAtivoModal(ativo.id!)}
                       title="Editar Ativo"
+                      aria-label={`Editar ${ativo.ticker}`}
                     >
                       <Edit2 className="h-4 w-4" />
                     </Button>
@@ -111,15 +120,17 @@ export function AtivosTable() {
                       size="icon"
                       onClick={() => handleToggleAtivo(ativo.id!, isAtivo)}
                       title={isAtivo ? "Desativar" : "Ativar"}
+                      aria-label={`${isAtivo ? "Desativar" : "Ativar"} ${ativo.ticker}`}
                     >
-                      {isAtivo ? <ToggleRight className="h-4 w-4 text-green-500" /> : <ToggleLeft className="h-4 w-4 text-[var(--color-text-secondary)] dark:text-[var(--color-text-dark-secondary)]" />}
+                      {isAtivo ? <ToggleRight className="h-4 w-4 text-positivo" /> : <ToggleLeft className="h-4 w-4 text-ardosia" />}
                     </Button>
                     <Button
                       variant="ghost"
                       size="icon"
                       onClick={() => setDeleteId(ativo.id!)}
                       title="Excluir Ativo"
-                      className="text-red-500 hover:text-red-700"
+                      aria-label={`Excluir ${ativo.ticker}`}
+                      className="text-negativo"
                     >
                       <Trash2 className="h-4 w-4" />
                     </Button>
@@ -142,7 +153,7 @@ export function AtivosTable() {
           </ModalHeader>
           <div className="flex justify-end space-x-2 pt-4">
             <Button variant="outline" onClick={() => setDeleteId(null)}>Cancelar</Button>
-            <Button variant="outline" className="border-red-500 text-red-500 hover:bg-red-500 hover:text-white" onClick={handleDelete}>
+            <Button variant="outline" className="border-negativo text-negativo" onClick={handleDelete}>
               Sim, Excluir
             </Button>
           </div>

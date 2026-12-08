@@ -1,6 +1,7 @@
 import { usePortfolioStore } from "@/stores/portfolioStore";
 import { Button } from "@/components/ui";
 import { Plus } from "lucide-react";
+import { TituloPagina } from "@/components/TituloPagina";
 import { AtivosTable } from "@/components/carteira/AtivosTable";
 import { AtivoForm } from "@/components/carteira/AtivoForm";
 import { AtivoDetalhesModal } from "@/components/carteira/AtivoDetalhesModal";
@@ -12,43 +13,31 @@ export function CarteiraPage() {
   const { isAtivoModalOpen, closeAtivoModal, editingAtivoId, openAtivoModal } = usePortfolioStore();
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
-        <div>
-          <h2 className="text-3xl font-bold tracking-tight">Carteira</h2>
-          <p className="text-muted-foreground mt-1">
-            Gerencie seus ativos, visualize sua alocação e retornos.
-          </p>
-        </div>
-        <div className="flex flex-wrap gap-2 xl:justify-end">
-          <Button variant="outline" onClick={async () => {
-            const { exportToExcel } = await import('@/services/reports/excel');
-            await exportToExcel();
-          }}>
-            Excel
-          </Button>
-          <Button variant="outline" onClick={async () => {
-            const { exportPortfolioToPDF } = await import('@/services/reports/pdf');
-            await exportPortfolioToPDF();
-          }}>
-            PDF
-          </Button>
-          <Button onClick={() => openAtivoModal()}>
-            <Plus className="mr-2 h-4 w-4" />
-            Adicionar Ativo
-          </Button>
-        </div>
-      </div>
+    <div className="space-y-8">
+      <TituloPagina titulo="Carteira" descricao="O que você tem hoje, quanto pagou e quanto vale.">
+        <Button variant="outline" onClick={async () => {
+          const { exportToExcel } = await import('@/services/reports/excel');
+          await exportToExcel();
+        }}>
+          Excel
+        </Button>
+        <Button variant="outline" onClick={async () => {
+          const { exportPortfolioToPDF } = await import('@/services/reports/pdf');
+          await exportPortfolioToPDF();
+        }}>
+          PDF
+        </Button>
+        <Button onClick={() => openAtivoModal()}>
+          <Plus />
+          Adicionar Ativo
+        </Button>
+      </TituloPagina>
 
       <CarteiraResumo />
 
-      <div className="grid grid-cols-1 2xl:grid-cols-12 gap-6">
-        <div className="min-w-0 2xl:col-span-9">
-          <AtivosTable />
-        </div>
-        <div className="min-w-0 2xl:col-span-3">
-          <CarteiraGrafico />
-        </div>
+      <AtivosTable />
+      <div className="max-w-xl">
+        <CarteiraGrafico />
       </div>
 
       {/* Modais Independentes */}

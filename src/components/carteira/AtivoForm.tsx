@@ -132,7 +132,7 @@ export function AtivoForm() {
       <Label htmlFor={id}>{text}</Label>
       <Tooltip>
         <TooltipTrigger type="button" aria-label={`Ajuda sobre ${text}`} onClick={(e) => e.preventDefault()}>
-          <HelpCircle className="h-4 w-4 text-[var(--color-text-secondary)] dark:text-[var(--color-text-dark-secondary)] hover:text-[var(--color-text-primary)] dark:hover:text-[var(--color-text-dark-primary)] transition-colors" />
+          <HelpCircle className="h-4 w-4 text-ardosia hover:text-tinta transition-colors" />
         </TooltipTrigger>
         <TooltipContent side="top">
           <p className="max-w-[200px] text-center">{tooltip}</p>
@@ -148,12 +148,12 @@ export function AtivoForm() {
           <div className="space-y-1">
             <Label htmlFor="ticker">Ticker</Label>
             <Input id="ticker" {...register("ticker")} placeholder="PETR4" />
-            {errors.ticker && <span className="text-xs text-red-500">{errors.ticker.message}</span>}
+            {errors.ticker && <span className="text-xs text-negativo">{errors.ticker.message}</span>}
           </div>
           <div className="space-y-1">
             <Label htmlFor="nome">Nome</Label>
             <Input id="nome" {...register("nome")} placeholder="Petrobras PN" />
-            {errors.nome && <span className="text-xs text-red-500">{errors.nome.message}</span>}
+            {errors.nome && <span className="text-xs text-negativo">{errors.nome.message}</span>}
           </div>
         </div>
 
@@ -225,18 +225,18 @@ export function AtivoForm() {
           <div className="space-y-1">
             <Label htmlFor="quantidade">Quantidade</Label>
             <Input id="quantidade" type="number" step="0.0001" {...register("quantidade", { valueAsNumber: true })} />
-            {errors.quantidade && <span className="text-xs text-red-500">{errors.quantidade.message}</span>}
+            {errors.quantidade && <span className="text-xs text-negativo">{errors.quantidade.message}</span>}
           </div>
           <div className="space-y-1">
             {labelWithTooltip("precoMedio", "Preço Médio", "O quanto você pagou em média por unidade deste ativo.")}
             <Input id="precoMedio" type="number" step="0.01" {...register("precoMedio", { valueAsNumber: true })} />
-            {errors.precoMedio && <span className="text-xs text-red-500">{errors.precoMedio.message}</span>}
+            {errors.precoMedio && <span className="text-xs text-negativo">{errors.precoMedio.message}</span>}
           </div>
           <div className="space-y-1">
             <Label htmlFor="precoAtual">Preço Atual</Label>
             <Input id="precoAtual" type="number" step="0.01" {...register("precoAtual", { valueAsNumber: true })} />
-            <p className="text-[10px] text-[var(--color-text-secondary)] dark:text-[var(--color-text-dark-secondary)] leading-tight mt-1">Não é atualizado sozinho. Edite aqui ou use Sincronizar Cotações.</p>
-            {errors.precoAtual && <span className="text-xs text-red-500">{errors.precoAtual.message}</span>}
+            <p className="text-[10px] text-ardosia leading-tight mt-1">Não é atualizado sozinho. Edite aqui ou use Sincronizar Cotações.</p>
+            {errors.precoAtual && <span className="text-xs text-negativo">{errors.precoAtual.message}</span>}
           </div>
         </div>
 
@@ -244,22 +244,22 @@ export function AtivoForm() {
           <div className="space-y-1">
             <Label htmlFor="dataCompra">Data da Compra</Label>
             <Input id="dataCompra" type="date" {...register("dataCompra")} />
-            {errors.dataCompra && <span className="text-xs text-red-500">{errors.dataCompra.message}</span>}
+            {errors.dataCompra && <span className="text-xs text-negativo">{errors.dataCompra.message}</span>}
           </div>
           <div className="space-y-1">
             <Label htmlFor="corretora">Corretora</Label>
             <Input id="corretora" {...register("corretora")} />
-            {errors.corretora && <span className="text-xs text-red-500">{errors.corretora.message}</span>}
+            {errors.corretora && <span className="text-xs text-negativo">{errors.corretora.message}</span>}
           </div>
           <div className="space-y-1">
             {labelWithTooltip("dyAnual", "DY Anual (%)", "Dividend yield anual esperado. Insira o valor em % (ex: 8.5).")}
             <Input id="dyAnual" type="number" step="0.01" {...register("dyAnual", opcional)} placeholder="ex: 8.5" />
-            {errors.dyAnual && <span className="text-xs text-red-500">{errors.dyAnual.message}</span>}
+            {errors.dyAnual && <span className="text-xs text-negativo">{errors.dyAnual.message}</span>}
           </div>
         </div>
 
         {isRendaFixa && (
-          <div className="rounded-md border border-[var(--color-border-light)] dark:border-[var(--color-border-dark)] p-4 space-y-4 bg-muted/20">
+          <div className="rounded-[10px] border-2 p-4 space-y-4">
             <h4 className="text-sm font-semibold">Parâmetros de Renda Fixa</h4>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-1">
@@ -310,7 +310,7 @@ export function AtivoForm() {
         )}
 
         <div className="flex items-center space-x-2 pt-2">
-          <input type="checkbox" id="ativo" className="h-4 w-4 rounded border-gray-300" {...register("ativo")} />
+          <input type="checkbox" id="ativo" className="h-5 w-5 rounded accent-[var(--cobalto)]" {...register("ativo")} />
           <Label htmlFor="ativo">Ativo na carteira (Em aberto)</Label>
         </div>
 

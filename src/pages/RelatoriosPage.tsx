@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '@/services/database';
-import { Card, Button, Table, TableHeader, TableRow, TableHead, TableBody, TableCell } from '@/components/ui';
+import { Button, Table, TableHeader, TableRow, TableHead, TableBody, TableCell } from '@/components/ui';
 import { FileDown, FileText, Download } from 'lucide-react';
 import { useToastStore } from '@/stores';
 import { formatDateTime } from '@/utils/format';
+import { TituloPagina } from '@/components/TituloPagina';
 
 export function RelatoriosPage() {
   const simulacoes = useLiveQuery(() => db.simulacoes.toArray());
@@ -56,30 +57,23 @@ export function RelatoriosPage() {
   };
 
   return (
-    <div className="animate-fade-in space-y-8">
-      <div className="mb-8">
-        <h1 className="text-2xl font-bold text-primary dark:text-text-dark-primary">
-          Relatórios
-        </h1>
-        <p className="mt-1 text-sm text-text-secondary dark:text-text-dark-secondary">
-          Baixe sua carteira e suas simulações em PDF ou Excel.
-        </p>
-      </div>
+    <div className="space-y-8">
+      <TituloPagina titulo="Relatórios" descricao="Baixe sua carteira e suas simulações em PDF ou Excel." />
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div className="space-y-10">
         {/* Seção 1: Carteira */}
-        <Card className="p-6 col-span-1 md:col-span-2">
-          <h2 className="text-xl font-semibold text-primary dark:text-text-dark-primary mb-4">
-            Carteira e Posição Atual
+        <section className="border-t-2 border-tinta pt-5">
+          <h2 className="mb-2 text-xl font-bold">
+            Carteira de hoje
           </h2>
-          <p className="text-sm text-[var(--color-text-secondary)] dark:text-[var(--color-text-dark-secondary)] mb-6">
+          <p className="text-sm text-ardosia mb-6">
             Exporte os dados consolidados da sua carteira, com os ativos, a divisão por classe, as metas e as simulações salvas.
           </p>
           <div className="flex flex-wrap gap-4">
             <Button
               onClick={handleExportPortfolioExcel}
               disabled={exportingPortfolioExcel}
-              className="gap-2 bg-[var(--color-secondary)] hover:bg-[#008c59] text-white"
+              
             >
               <FileDown size={18} />
               {exportingPortfolioExcel ? 'Exportando...' : 'Exportar Carteira (Excel)'}
@@ -87,27 +81,27 @@ export function RelatoriosPage() {
             <Button
               onClick={handleExportPortfolioPDF}
               disabled={exportingPortfolioPdf}
-              className="gap-2 bg-[var(--color-primary)] hover:bg-[#081d33] text-white"
+              variant="outline"
             >
               <FileText size={18} />
               {exportingPortfolioPdf ? 'Exportando...' : 'Exportar Carteira (PDF)'}
             </Button>
           </div>
-        </Card>
+        </section>
 
         {/* Seção 2: Simulações Salvas */}
-        <Card className="p-6 col-span-1 md:col-span-2">
-          <h2 className="text-xl font-semibold text-primary dark:text-text-dark-primary mb-4">
+        <section className="border-t-2 border-tinta pt-5">
+          <h2 className="mb-2 text-xl font-bold">
             Simulações Salvas
           </h2>
-          <p className="text-sm text-[var(--color-text-secondary)] dark:text-[var(--color-text-dark-secondary)] mb-6">
+          <p className="text-sm text-ardosia mb-6">
             Gere PDFs detalhados com as premissas e os resultados das suas simulações de patrimônio futuro.
           </p>
 
           {!simulacoes ? (
-            <div className="py-8 text-center text-[var(--color-text-secondary)]">Carregando...</div>
+            <div className="py-8 text-center text-ardosia">Carregando...</div>
           ) : simulacoes.length === 0 ? (
-            <div className="py-8 text-center text-[var(--color-text-secondary)] border border-dashed rounded-lg">
+            <div className="py-8 text-center text-ardosia border border-dashed rounded-lg">
               Nenhuma simulação salva.
             </div>
           ) : (
@@ -123,10 +117,10 @@ export function RelatoriosPage() {
                 <TableBody>
                   {simulacoes.map((sim) => (
                     <TableRow key={sim.id}>
-                      <TableCell className="font-medium text-[var(--color-text-primary)] dark:text-[var(--color-text-dark-primary)]">
+                      <TableCell className="font-medium text-tinta">
                         {sim.nome}
                       </TableCell>
-                      <TableCell className="text-[var(--color-text-secondary)] dark:text-[var(--color-text-dark-secondary)]">
+                      <TableCell className="text-ardosia">
                         {formatDateTime(sim.dataCriacao)}
                       </TableCell>
                       <TableCell className="text-right">
@@ -147,7 +141,7 @@ export function RelatoriosPage() {
               </Table>
             </div>
           )}
-        </Card>
+        </section>
       </div>
     </div>
   );

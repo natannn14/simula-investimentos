@@ -97,7 +97,7 @@ export function AtivoDetalhesModal() {
           <div className="flex items-center gap-3">
             <ModalTitle>Detalhes do Ativo</ModalTitle>
             {hasMockData && (
-              <span className="bg-amber-100 text-amber-800 text-xs px-2 py-1 rounded border border-amber-300 dark:bg-amber-900/30 dark:text-amber-300 dark:border-amber-800">
+              <span className="rounded-md bg-gema px-2 py-1 text-xs font-bold text-[#14213d]">
                 Histórico fictício
               </span>
             )}
@@ -107,66 +107,66 @@ export function AtivoDetalhesModal() {
         
         {ativo ? (
           <div className="space-y-6 mt-4">
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-sm bg-slate-50 dark:bg-slate-800/50 p-4 rounded-lg">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-sm bg-realce p-4 rounded-lg">
               <div>
-                <span className="font-semibold text-[var(--color-text-secondary)] dark:text-[var(--color-text-dark-secondary)] block mb-1">Ticker</span>
+                <span className="font-semibold text-ardosia block mb-1">Ticker</span>
                 <p className="text-base font-medium">{ativo.ticker}</p>
               </div>
               <div>
-                <span className="font-semibold text-[var(--color-text-secondary)] dark:text-[var(--color-text-dark-secondary)] block mb-1">Nome</span>
+                <span className="font-semibold text-ardosia block mb-1">Nome</span>
                 <p className="text-base font-medium">{ativo.nome}</p>
               </div>
               <div>
-                <span className="font-semibold text-[var(--color-text-secondary)] dark:text-[var(--color-text-dark-secondary)] block mb-1">Tipo / Classe</span>
+                <span className="font-semibold text-ardosia block mb-1">Tipo / Classe</span>
                 <p>{TIPO_ATIVO_LABELS[ativo.tipo]} / {CLASSE_ATIVO_LABELS[ativo.classe]}</p>
               </div>
               <div>
-                <span className="font-semibold text-[var(--color-text-secondary)] dark:text-[var(--color-text-dark-secondary)] block mb-1">Status</span>
+                <span className="font-semibold text-ardosia block mb-1">Status</span>
                 <p>{ativo.ativo ? "Ativo na Carteira" : "Inativo"}</p>
               </div>
               <div>
-                <span className="font-semibold text-[var(--color-text-secondary)] dark:text-[var(--color-text-dark-secondary)] block mb-1">Quantidade</span>
+                <span className="font-semibold text-ardosia block mb-1">Quantidade</span>
                 <p>{ativo.quantidade.toLocaleString()}</p>
               </div>
               <div>
-                <span className="font-semibold text-[var(--color-text-secondary)] dark:text-[var(--color-text-dark-secondary)] block mb-1">Preço Médio</span>
+                <span className="font-semibold text-ardosia block mb-1">Preço Médio</span>
                 <p>{formatCurrency(ativo.precoMedio, ativo.moeda)}</p>
               </div>
               <div>
-                <span className="font-semibold text-[var(--color-text-secondary)] dark:text-[var(--color-text-dark-secondary)] block mb-1">Preço Atual</span>
+                <span className="font-semibold text-ardosia block mb-1">Preço Atual</span>
                 <p>{formatCurrency(ativo.precoAtual, ativo.moeda)}</p>
               </div>
               <div>
-                <span className="font-semibold text-[var(--color-text-secondary)] dark:text-[var(--color-text-dark-secondary)] block mb-1">Data da Compra</span>
+                <span className="font-semibold text-ardosia block mb-1">Data da Compra</span>
                 <p>{formatDate(ativo.dataCompra)}</p>
               </div>
             </div>
 
             {ativo.tipo.startsWith('renda_fixa') && (
-              <div className="bg-slate-50 dark:bg-slate-800/50 p-4 rounded-lg">
+              <div className="bg-realce p-4 rounded-lg">
                 <h4 className="font-semibold mb-3">Parâmetros de Renda Fixa</h4>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-sm">
                   {ativo.rentabilidadeTipo && (
                     <div>
-                      <span className="font-semibold text-[var(--color-text-secondary)] dark:text-[var(--color-text-dark-secondary)] block mb-1">Rentabilidade</span>
+                      <span className="font-semibold text-ardosia block mb-1">Rentabilidade</span>
                       <p>{RENTABILIDADE_LABELS[ativo.rentabilidadeTipo]}</p>
                     </div>
                   )}
                   {ativo.indexador && (
                     <div>
-                      <span className="font-semibold text-[var(--color-text-secondary)] dark:text-[var(--color-text-dark-secondary)] block mb-1">Indexador</span>
+                      <span className="font-semibold text-ardosia block mb-1">Indexador</span>
                       <p>{ativo.indexador}</p>
                     </div>
                   )}
                   {ativo.taxaPercentual && (
                     <div>
-                      <span className="font-semibold text-[var(--color-text-secondary)] dark:text-[var(--color-text-dark-secondary)] block mb-1">Taxa Percentual</span>
+                      <span className="font-semibold text-ardosia block mb-1">Taxa Percentual</span>
                       <p>{formatPercent(ativo.taxaPercentual / 100)}</p>
                     </div>
                   )}
                   {ativo.spread && (
                     <div>
-                      <span className="font-semibold text-[var(--color-text-secondary)] dark:text-[var(--color-text-dark-secondary)] block mb-1">Spread</span>
+                      <span className="font-semibold text-ardosia block mb-1">Spread</span>
                       <p>+{formatPercent(ativo.spread / 100)}</p>
                     </div>
                   )}
@@ -175,15 +175,15 @@ export function AtivoDetalhesModal() {
             )}
             
             {ativo.notas && (
-              <div className="bg-slate-50 dark:bg-slate-800/50 p-4 rounded-lg">
-                <span className="font-semibold text-[var(--color-text-secondary)] dark:text-[var(--color-text-dark-secondary)] block mb-1">Notas</span>
+              <div className="bg-realce p-4 rounded-lg">
+                <span className="font-semibold text-ardosia block mb-1">Notas</span>
                 <p className="text-sm">{ativo.notas}</p>
               </div>
             )}
 
-            <div className="mt-6 border border-slate-200 dark:border-slate-800 rounded-lg p-4">
-              <h4 className="font-semibold mb-4 text-primary dark:text-text-dark-primary">
-                Histórico de Preços (Análise Técnica)
+            <div className="mt-6 border-t-2 border-tinta pt-4">
+              <h4 className="font-semibold mb-4 text-tinta">
+                Histórico de preços
               </h4>
               {chartData.length > 0 ? (
                 <div className="h-[350px] w-full">
@@ -192,7 +192,7 @@ export function AtivoDetalhesModal() {
                       <CartesianGrid strokeDasharray="3 3" opacity={0.3} />
                       <XAxis 
                         dataKey="label" 
-                        tick={{ fontSize: 11, fill: 'var(--color-text-secondary)' }}
+                        tick={{ fontSize: 11, fill: 'var(--ardosia)' }}
                         tickLine={false}
                         axisLine={false}
                         minTickGap={20}
@@ -200,7 +200,7 @@ export function AtivoDetalhesModal() {
                       <YAxis 
                         domain={['auto', 'auto']}
                         tickFormatter={(value) => formatCurrency(value, ativo.moeda)}
-                        tick={{ fontSize: 11, fill: 'var(--color-text-secondary)' }}
+                        tick={{ fontSize: 11, fill: 'var(--ardosia)' }}
                         tickLine={false}
                         axisLine={false}
                         width={70}
@@ -208,8 +208,8 @@ export function AtivoDetalhesModal() {
                       <Tooltip
                         formatter={(value: any) => formatCurrency(Number(value), ativo.moeda)}
                         contentStyle={{ 
-                          backgroundColor: 'var(--color-card)',
-                          borderColor: 'var(--color-border-light)',
+                          backgroundColor: 'var(--superficie)',
+                          borderColor: 'var(--nevoa)',
                           borderRadius: '8px',
                           fontSize: '12px'
                         }}
@@ -219,7 +219,7 @@ export function AtivoDetalhesModal() {
                       <Line 
                         type="monotone" 
                         dataKey="Preço" 
-                        stroke="var(--color-chart-primary)" 
+                        stroke="var(--tinta)" 
                         strokeWidth={2} 
                         dot={false}
                         isAnimationActive={false}
@@ -227,7 +227,7 @@ export function AtivoDetalhesModal() {
                       <Line 
                         type="monotone" 
                         dataKey="MA7" 
-                        stroke="#f59e0b" // amber-500
+                        stroke="var(--cobalto-texto)"
                         strokeWidth={1.5} 
                         dot={false}
                         strokeDasharray="4 2"
@@ -236,7 +236,7 @@ export function AtivoDetalhesModal() {
                       <Line 
                         type="monotone" 
                         dataKey="MA30" 
-                        stroke="#10b981" // emerald-500
+                        stroke="var(--positivo)"
                         strokeWidth={1.5} 
                         dot={false}
                         strokeDasharray="4 2"
@@ -245,7 +245,7 @@ export function AtivoDetalhesModal() {
                       <Line 
                         type="monotone" 
                         dataKey="Tendência" 
-                        stroke="#ef4444" // red-500
+                        stroke="var(--negativo)"
                         strokeWidth={1.5} 
                         dot={false}
                         strokeDasharray="3 3"
@@ -255,8 +255,8 @@ export function AtivoDetalhesModal() {
                   </ResponsiveContainer>
                 </div>
               ) : (
-                <div className="h-[200px] flex items-center justify-center border border-dashed border-slate-300 dark:border-slate-700 rounded bg-slate-50 dark:bg-slate-800/30">
-                  <p className="text-sm text-slate-500 dark:text-slate-400">
+                <div className="h-[200px] flex items-center justify-center border-2 border-dashed rounded-[10px]">
+                  <p className="text-sm text-ardosia">
                     Nenhum dado histórico encontrado para este ativo.
                   </p>
                 </div>
@@ -264,10 +264,10 @@ export function AtivoDetalhesModal() {
             </div>
           </div>
         ) : (
-          <div className="py-8 text-center text-[var(--color-text-secondary)] dark:text-[var(--color-text-dark-secondary)]">Carregando...</div>
+          <div className="py-8 text-center text-ardosia">Carregando...</div>
         )}
 
-        <div className="flex justify-end pt-4 border-t border-slate-200 dark:border-slate-800 mt-4">
+        <div className="flex justify-end pt-4 border-t border-nevoa mt-4">
           <Button onClick={closeDetalhesModal}>Fechar</Button>
         </div>
       </ModalContent>
