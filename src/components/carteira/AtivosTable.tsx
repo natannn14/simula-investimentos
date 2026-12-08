@@ -12,6 +12,7 @@ import {
   TableRow,
 } from "@/components/ui/Table";
 import { Button } from "@/components/ui/Button";
+import { TIPO_ATIVO_LABELS } from "@/utils/labels";
 import { Eye, Edit2, ToggleLeft, ToggleRight, Trash2 } from "lucide-react";
 import { formatCurrency, formatPercent } from "@/utils/format";
 import { totalsByCurrency } from "@/domain/portfolio";
@@ -81,7 +82,7 @@ export function AtivosTable() {
             return (
               <TableRow key={ativo.id} className={!isAtivo ? "opacity-50" : ""}>
                 <TableCell className="font-medium">{ativo.ticker}</TableCell>
-                <TableCell className="uppercase text-xs">{ativo.tipo.replace('_', ' ')}</TableCell>
+                <TableCell className="text-xs">{TIPO_ATIVO_LABELS[ativo.tipo]}</TableCell>
                 <TableCell className="text-right">{ativo.quantidade.toLocaleString()}</TableCell>
                 <TableCell className="text-right">{formatCurrency(ativo.precoMedio, ativo.moeda)}</TableCell>
                 <TableCell className="text-right">{formatCurrency(ativo.precoAtual, ativo.moeda)}</TableCell>

@@ -6,6 +6,7 @@ import type { MarketData } from "@/types";
 import { usePortfolioStore } from "@/stores/portfolioStore";
 import { Modal, ModalContent, ModalHeader, ModalTitle, ModalDescription, Button } from "@/components/ui";
 import { formatCurrency, formatDate, formatPercent } from "@/utils/format";
+import { CLASSE_ATIVO_LABELS, RENTABILIDADE_LABELS, TIPO_ATIVO_LABELS } from "@/utils/labels";
 import {
   LineChart,
   Line,
@@ -117,7 +118,7 @@ export function AtivoDetalhesModal() {
               </div>
               <div>
                 <span className="font-semibold text-[var(--color-text-secondary)] dark:text-[var(--color-text-dark-secondary)] block mb-1">Tipo / Classe</span>
-                <p className="capitalize">{ativo.tipo.replace('_', ' ')} / {ativo.classe.replace('_', ' ')}</p>
+                <p>{TIPO_ATIVO_LABELS[ativo.tipo]} / {CLASSE_ATIVO_LABELS[ativo.classe]}</p>
               </div>
               <div>
                 <span className="font-semibold text-[var(--color-text-secondary)] dark:text-[var(--color-text-dark-secondary)] block mb-1">Status</span>
@@ -148,7 +149,7 @@ export function AtivoDetalhesModal() {
                   {ativo.rentabilidadeTipo && (
                     <div>
                       <span className="font-semibold text-[var(--color-text-secondary)] dark:text-[var(--color-text-dark-secondary)] block mb-1">Rentabilidade</span>
-                      <p className="capitalize">{ativo.rentabilidadeTipo.replace('_', ' ')}</p>
+                      <p>{RENTABILIDADE_LABELS[ativo.rentabilidadeTipo]}</p>
                     </div>
                   )}
                   {ativo.indexador && (
