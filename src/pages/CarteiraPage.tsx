@@ -23,13 +23,13 @@ export function CarteiraPage() {
         </div>
         <div className="flex flex-wrap gap-2 justify-end">
           <Button variant="outline" onClick={async () => {
-            const { exportToExcel } = await import('@/services/reports');
+            const { exportToExcel } = await import('@/services/reports/excel');
             await exportToExcel();
           }}>
             Excel
           </Button>
           <Button variant="outline" onClick={async () => {
-            const { exportPortfolioToPDF } = await import('@/services/reports');
+            const { exportPortfolioToPDF } = await import('@/services/reports/pdf');
             await exportPortfolioToPDF();
           }}>
             PDF

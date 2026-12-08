@@ -1,3 +1,4 @@
+import { Suspense } from 'react';
 import { Outlet } from 'react-router-dom';
 import { Sidebar } from './Sidebar';
 import { useThemeStore } from '@/stores';
@@ -16,7 +17,9 @@ export function MainLayout() {
         )}
       >
         <div className="p-6 lg:p-8">
-          <Outlet />
+          <Suspense fallback={<p role="status">Carregando...</p>}>
+            <Outlet />
+          </Suspense>
         </div>
       </main>
     </div>

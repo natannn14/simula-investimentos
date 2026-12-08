@@ -16,7 +16,7 @@ export function RelatoriosPage() {
   const handleExportPortfolioExcel = async () => {
     try {
       setExportingPortfolioExcel(true);
-      const { exportToExcel } = await import('@/services/reports');
+      const { exportToExcel } = await import('@/services/reports/excel');
       await exportToExcel();
       addToast('Carteira exportada para Excel com sucesso', 'success');
     } catch (err) {
@@ -30,7 +30,7 @@ export function RelatoriosPage() {
   const handleExportPortfolioPDF = async () => {
     try {
       setExportingPortfolioPdf(true);
-      const { exportPortfolioToPDF } = await import('@/services/reports');
+      const { exportPortfolioToPDF } = await import('@/services/reports/pdf');
       await exportPortfolioToPDF();
       addToast('Carteira exportada para PDF com sucesso', 'success');
     } catch (err) {
@@ -44,7 +44,7 @@ export function RelatoriosPage() {
   const handleExportSimulationPDF = async (simId: number) => {
     try {
       setExportingSim(simId);
-      const { exportSimulationToPDF } = await import('@/services/reports');
+      const { exportSimulationToPDF } = await import('@/services/reports/pdf');
       await exportSimulationToPDF(simId);
       addToast('Simulação exportada para PDF com sucesso', 'success');
     } catch (err) {

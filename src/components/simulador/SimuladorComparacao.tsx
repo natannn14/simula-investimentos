@@ -77,7 +77,7 @@ export function SimuladorComparacao() {
                       onClick={async (e) => {
                         e.stopPropagation();
                         if (sim.id) {
-                          const { exportSimulationToPDF } = await import('@/services/reports');
+                          const { exportSimulationToPDF } = await import('@/services/reports/pdf');
                           await exportSimulationToPDF(sim.id);
                         }
                       }}

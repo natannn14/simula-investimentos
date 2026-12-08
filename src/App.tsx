@@ -1,15 +1,16 @@
+import { lazy } from 'react';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
-import { MainLayout } from '@/components/layout';
-import {
-  DashboardPage,
-  CarteiraPage,
-  SimuladorPage,
-  MetasPage,
-  RelatoriosPage,
-  ConfiguracoesPage,
-} from '@/pages';
-import { Toaster } from '@/components/ui';
+import { MainLayout } from '@/components/layout/MainLayout';
+import { Toaster } from '@/components/ui/Toast';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
+
+// Cada página é baixada só quando é aberta.
+const DashboardPage = lazy(() => import('@/pages/DashboardPage').then((m) => ({ default: m.DashboardPage })));
+const CarteiraPage = lazy(() => import('@/pages/CarteiraPage').then((m) => ({ default: m.CarteiraPage })));
+const SimuladorPage = lazy(() => import('@/pages/SimuladorPage').then((m) => ({ default: m.SimuladorPage })));
+const MetasPage = lazy(() => import('@/pages/MetasPage').then((m) => ({ default: m.MetasPage })));
+const RelatoriosPage = lazy(() => import('@/pages/RelatoriosPage').then((m) => ({ default: m.RelatoriosPage })));
+const ConfiguracoesPage = lazy(() => import('@/pages/ConfiguracoesPage').then((m) => ({ default: m.ConfiguracoesPage })));
 
 function App() {
   return (
