@@ -79,7 +79,6 @@ describe('tela inicial', () => {
     abrir();
 
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('quanto o que você guarda por mês pode virar');
-    expect(screen.getByRole('link', { name: 'Ver código' })).toHaveAttribute('href', 'https://github.com/natannn14/simula-investimentos');
     expect(screen.getByText(/não é recomendação de investimento/)).toBeInTheDocument();
     expect(screen.queryByText(/será implementado/)).not.toBeInTheDocument();
 

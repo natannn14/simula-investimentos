@@ -40,7 +40,7 @@ interface SimulatorState {
   clearSimulacoesSelecionadas: () => void;
 }
 
-const CENARIOS_PRESETS = {
+export const CENARIOS_PRESETS = {
   pessimista: { taxaRetornoAnual: 6, taxaInflacao: 8 },
   medio: { taxaRetornoAnual: 10, taxaInflacao: 4.5 },
   otimista: { taxaRetornoAnual: 15, taxaInflacao: 3 },

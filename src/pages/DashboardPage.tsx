@@ -3,13 +3,11 @@ import { Link } from 'react-router-dom';
 import { AvisoSimulacao } from '@/components/AvisoSimulacao';
 import { CarteiraGrafico } from '@/components/carteira/CarteiraGrafico';
 import { Apresentacao } from '@/components/dashboard/Apresentacao';
+import { BarraOrigem, CHEGA, Legenda, SEU } from '@/components/Origem';
 import { Button } from '@/components/ui/Button';
-import { Card } from '@/components/ui/Card';
 import { totalsByCurrency } from '@/domain/portfolio';
 import { db } from '@/services/database';
 import { formatCurrency, formatPercent } from '@/utils/format';
-
-const secundario = 'text-sm text-[var(--color-text-secondary)] dark:text-[var(--color-text-dark-secondary)]';
 
 export function DashboardPage() {
   const ativos = useLiveQuery(() => db.ativos.toArray());
@@ -22,40 +20,37 @@ export function DashboardPage() {
   const metasAtivas = metas.filter((m) => m.status === 'ativa').length;
 
   return (
-    <div className="animate-fade-in space-y-6">
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-        <div>
-          <h1 className="text-2xl font-bold">Início</h1>
-          <p className={secundario}>Resumo da sua carteira</p>
-        </div>
-        <Button asChild>
-          <Link to="/simulador">Simular o futuro</Link>
-        </Button>
-      </div>
-
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    <div className="space-y-12">
+      <div className="space-y-6">
+        <h1 className="sr-only">Início</h1>
         {totalsByCurrency(emCarteira).map(({ moeda, investido, atual }) => (
-          <Card key={moeda} className="p-5">
-            <p className={secundario}>Patrimônio em {moeda}</p>
-            <p className="mt-2 text-2xl font-bold tabular-nums">{formatCurrency(atual, moeda)}</p>
-            <p className={secundario}>
+          <div key={moeda} className="space-y-3">
+            <p className="max-w-[24em] font-titulo text-2xl font-medium leading-snug sm:text-4xl sm:leading-snug">
+              Sua carteira em {moeda} vale <span className={CHEGA}>{formatCurrency(atual, moeda)}</span>, e você pôs{' '}
+              <span className={SEU}>{formatCurrency(investido, moeda)}</span> nela.
+            </p>
+            <BarraOrigem guardado={investido} total={atual} />
+            <p className="text-ardosia">
               {formatPercent(investido > 0 ? atual / investido - 1 : 0)} sobre o valor investido
             </p>
-          </Card>
+          </div>
         ))}
-        <Card className="p-5">
-          <p className={secundario}>Ativos na carteira</p>
-          <p className="mt-2 text-2xl font-bold">{emCarteira.length}</p>
-          <Link to="/carteira" className="text-sm underline underline-offset-4">Abrir carteira</Link>
-        </Card>
-        <Card className="p-5">
-          <p className={secundario}>Metas ativas</p>
-          <p className="mt-2 text-2xl font-bold">{metasAtivas}</p>
-          <Link to="/metas" className="text-sm underline underline-offset-4">Ver metas</Link>
-        </Card>
+        <Legenda guardado="Dinheiro que você investiu" />
       </div>
 
-      <div className="max-w-md">
+      <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+        <Button size="lg" asChild>
+          <Link to="/simulador">Simular o futuro</Link>
+        </Button>
+        <Link to="/carteira" className="py-2 underline underline-offset-4">
+          Abrir carteira ({emCarteira.length} {emCarteira.length === 1 ? 'ativo' : 'ativos'})
+        </Link>
+        <Link to="/metas" className="py-2 underline underline-offset-4">
+          Ver metas ({metasAtivas} {metasAtivas === 1 ? 'ativa' : 'ativas'})
+        </Link>
+      </div>
+
+      <div className="max-w-xl">
         <CarteiraGrafico />
       </div>
 
