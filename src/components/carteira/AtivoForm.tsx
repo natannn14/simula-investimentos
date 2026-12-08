@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { useForm, Controller } from "react-hook-form";
+import { useForm, useWatch, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { db } from "@/services/database";
@@ -45,7 +45,6 @@ export function AtivoForm() {
     register,
     handleSubmit,
     control,
-    watch,
     reset,
     setValue,
     formState: { errors, isSubmitting },
@@ -63,9 +62,9 @@ export function AtivoForm() {
     },
   });
 
-  const tipoAtual = watch("tipo");
+  const tipoAtual = useWatch({ control, name: "tipo" });
   const isRendaFixa = tipoAtual.startsWith("renda_fixa");
-  const precoMedio = watch("precoMedio");
+  const precoMedio = useWatch({ control, name: "precoMedio" });
 
   // Pre-fill precoAtual with precoMedio on creation
   useEffect(() => {
@@ -85,7 +84,7 @@ export function AtivoForm() {
               dataCompra: ativo.dataCompra.split('T')[0], // ensure date format for input type="date"
             });
           }
-        } catch (error) {
+        } catch {
           showError("Carregar ativo", "Erro no banco de dados");
         }
       }
@@ -119,7 +118,7 @@ export function AtivoForm() {
         addToast("Ativo criado com sucesso", "success");
       }
       closeAtivoModal();
-    } catch (error) {
+    } catch {
       showError("Salvar ativo", "Erro de gravação no banco local");
     }
   };

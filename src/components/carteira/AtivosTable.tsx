@@ -39,7 +39,7 @@ export function AtivosTable() {
     try {
       await db.ativos.update(id, { ativo: !currentStatus });
       addToast(`Ativo ${!currentStatus ? 'ativado' : 'desativado'} com sucesso`, "success");
-    } catch (e) {
+    } catch {
       showError("Alterar status", "Erro ao atualizar banco de dados");
     }
   };
@@ -49,7 +49,7 @@ export function AtivosTable() {
     try {
       await db.ativos.delete(deleteId);
       addToast("Ativo excluído com sucesso", "success");
-    } catch (e) {
+    } catch {
       showError("Excluir ativo", "Erro ao excluir do banco de dados");
     } finally {
       setDeleteId(null);

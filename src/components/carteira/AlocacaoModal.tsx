@@ -1,4 +1,4 @@
-import { useEffect, useState, useMemo } from "react";
+import { useState, useMemo } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
 import { db } from "@/services/database";
 import { usePortfolioStore } from "@/stores/portfolioStore";
@@ -21,20 +21,19 @@ export function AlocacaoModal() {
   const { addToast, showError } = useToastStore();
   
   const alocacaoSalva = useLiveQuery(() => db.alocacaoMeta.toArray(), []);
-  const [metas, setMetas] = useState<Record<string, string>>({});
+  // Só o que o usuário editou fica em estado; o resto vem do banco.
+  const [edicoes, setEdicoes] = useState<Record<string, string>>({});
+  const metas = useMemo(() => {
+    const salvas: Record<string, string> = {};
+    CLASSES_DISPONIVEIS.forEach(c => { salvas[c.value] = "0"; });
+    alocacaoSalva?.forEach(meta => { salvas[meta.classe] = meta.percentualMeta.toString(); });
+    return { ...salvas, ...edicoes };
+  }, [alocacaoSalva, edicoes]);
 
-  useEffect(() => {
-    if (alocacaoSalva && isAlocacaoModalOpen) {
-      const initial: Record<string, string> = {};
-      CLASSES_DISPONIVEIS.forEach(c => {
-        initial[c.value] = "0";
-      });
-      alocacaoSalva.forEach(meta => {
-        initial[meta.classe] = meta.percentualMeta.toString();
-      });
-      setMetas(initial);
-    }
-  }, [alocacaoSalva, isAlocacaoModalOpen]);
+  const fechar = () => {
+    setEdicoes({});
+    closeAlocacaoModal();
+  };
 
   const validation = useMemo(() => {
     const slices = CLASSES_DISPONIVEIS.map(c => ({
@@ -72,14 +71,14 @@ export function AlocacaoModal() {
         }
       });
       addToast("Metas de alocação atualizadas", "success");
-      closeAlocacaoModal();
-    } catch (e) {
+      fechar();
+    } catch {
       showError("Salvar alocação", "Falha ao gravar metas no banco");
     }
   };
 
   return (
-    <Modal open={isAlocacaoModalOpen} onOpenChange={(open) => !open && closeAlocacaoModal()}>
+    <Modal open={isAlocacaoModalOpen} onOpenChange={(open) => !open && fechar()}>
       <ModalContent className="max-w-md">
         <ModalHeader>
           <ModalTitle>Objetivos de Alocação</ModalTitle>
@@ -96,8 +95,8 @@ export function AlocacaoModal() {
                   step="0.01"
                   min="0"
                   max="100"
-                  value={metas[classe.value] || ""}
-                  onChange={(e) => setMetas({ ...metas, [classe.value]: e.target.value })}
+                  value={metas[classe.value]}
+                  onChange={(e) => setEdicoes({ ...edicoes, [classe.value]: e.target.value })}
                   className="text-right"
                 />
                 <span className="text-sm font-medium text-[var(--color-text-secondary)] dark:text-[var(--color-text-dark-secondary)] w-6">%</span>
@@ -119,7 +118,7 @@ export function AlocacaoModal() {
         </div>
 
         <div className="flex justify-end gap-2">
-          <Button variant="outline" onClick={closeAlocacaoModal}>Cancelar</Button>
+          <Button variant="outline" onClick={fechar}>Cancelar</Button>
           <Button onClick={handleSave} disabled={!validation.valid}>Salvar</Button>
         </div>
       </ModalContent>

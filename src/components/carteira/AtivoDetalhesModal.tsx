@@ -1,6 +1,8 @@
-import { useEffect, useState, useMemo } from "react";
+import { useMemo } from "react";
+import { useLiveQuery } from "dexie-react-hooks";
+import { selectHistory } from "@/domain/finance/statistics";
 import { db } from "@/services/database";
-import type { Ativo, MarketData } from "@/types";
+import type { MarketData } from "@/types";
 import { usePortfolioStore } from "@/stores/portfolioStore";
 import { Modal, ModalContent, ModalHeader, ModalTitle, ModalDescription, Button } from "@/components/ui";
 import { formatCurrency, formatDate, formatPercent } from "@/utils/format";
@@ -34,29 +36,18 @@ function calculateLinearRegression(data: number[]) {
 
 export function AtivoDetalhesModal() {
   const { isDetalhesModalOpen, viewingAtivoId, closeDetalhesModal } = usePortfolioStore();
-  const [ativo, setAtivo] = useState<Ativo | null>(null);
-  const [marketData, setMarketData] = useState<MarketData[]>([]);
-
-  useEffect(() => {
-    async function loadAtivo() {
-      if (viewingAtivoId) {
-        const data = await db.ativos.get(viewingAtivoId);
-        setAtivo(data || null);
-        
-        if (data) {
-          const history = await db.marketData.where('ticker').equals(data.ticker).toArray();
-          history.sort((a, b) => new Date(a.data).getTime() - new Date(b.data).getTime());
-          setMarketData(history);
-        }
-      }
-    }
-    if (isDetalhesModalOpen) {
-      loadAtivo();
-    } else {
-      setAtivo(null);
-      setMarketData([]);
-    }
+  const detalhes = useLiveQuery(async () => {
+    if (!isDetalhesModalOpen || !viewingAtivoId) return null;
+    const ativo = await db.ativos.get(viewingAtivoId);
+    if (!ativo) return null;
+    const historico = await db.marketData.where('ticker').equals(ativo.ticker).toArray();
+    return { ativo, historico: selectHistory(historico) };
   }, [viewingAtivoId, isDetalhesModalOpen]);
+
+  // Ao trocar de ativo, a consulta anterior ainda responde por um instante.
+  const atual = detalhes?.ativo.id === viewingAtivoId ? detalhes : null;
+  const ativo = atual?.ativo ?? null;
+  const marketData = useMemo<MarketData[]>(() => atual?.historico ?? [], [atual]);
 
   const chartData = useMemo(() => {
     if (marketData.length === 0) return [];
